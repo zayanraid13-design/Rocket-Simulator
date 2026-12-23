@@ -1,0 +1,60 @@
+/* Missions page: toolbar, briefing, live telemetry, cards, tune panel, criteria states and debrief. */
+.ms-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); padding: var(--s-3); background: var(--surface); border: var(--hairline) solid var(--border); }
+.ms-select-field { flex: 1 1 220px; min-inline-size: 0; }
+.ms-select-field .select { inline-size: 100%; }
+.ms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.ms-status { margin-block-start: var(--s-3); color: var(--muted); font-size: 0.9375rem; max-inline-size: var(--prose-max); }
+.ms-brief-list { display: grid; gap: var(--s-3); margin: 0; }
+.ms-brief-row { display: grid; gap: var(--s-1); padding-block-end: var(--s-3); border-block-end: var(--hairline) solid var(--border); }
+.ms-brief-row:last-child { padding-block-end: 0; border-block-end: 0; }
+.ms-brief-row dt { color: var(--faint); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.ms-brief-row dd { margin: 0; color: var(--ink); font-size: 0.9375rem; max-inline-size: var(--prose-max); overflow-wrap: anywhere; }
+.ms-live .spec-row dd { text-align: end; }
+.ms-result-word { margin: 0; font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.08em; }
+.ms-word-pass { color: var(--success); }
+.ms-word-fail { color: var(--danger); }
+.ms-result .panel-body h3 { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ms-failed { color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.ms-failed strong { color: var(--ink); }
+
+/* Criteria rows: state is carried by the tag text and colour, never colour alone. */
+#missionCriteriaTable td[data-actual],
+#missionCriteriaDysTable td[data-actual],
+.ms-result td.tnum { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+#missionCriteriaTable th[scope="row"],
+.ms-result th[scope="row"] { font-weight: 600; color: var(--ink); white-space: normal; }
+[data-state="pending"] [data-state-tag] { border-color: var(--border); color: var(--muted); }
+[data-state="met"] [data-state-tag] { border-color: var(--success); color: var(--success); }
+[data-state="notmet"] [data-state-tag] { border-color: var(--danger); color: var(--danger); }
+
+/* Mission cards with level badges. */
+.ms-cards { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); min-inline-size: 0; }
+.ms-card { display: grid; gap: var(--s-2); align-content: start; justify-items: start; min-inline-size: 0; min-block-size: var(--tap-min); padding: var(--s-3); border: var(--hairline) solid var(--border); border-radius: var(--r-1); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.ms-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.ms-card[aria-pressed="true"], .ms-card.is-active { border-color: var(--accent); background: var(--surface-2); }
+.ms-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.ms-card-name { font-weight: 600; overflow-wrap: anywhere; min-inline-size: 0; }
+.ms-level-badge { white-space: normal; max-inline-size: 100%; }
+
+/* Tune panel and live controls. */
+.ms-tune .panel-body { min-inline-size: 0; }
+.ms-tune-list { display: grid; gap: var(--s-2); max-block-size: 320px; overflow-y: auto; padding-inline-end: var(--s-1); min-inline-size: 0; }
+.ms-tune-row { display: grid; gap: 2px; min-inline-size: 0; }
+.ms-tune-row label, .ms-control-row label { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.ms-tune-control, .ms-control-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-2); align-items: center; min-inline-size: 0; }
+.ms-control-row { gap: var(--s-1) var(--s-2); }
+.ms-tune-control input[type="range"],
+.ms-control-row input[type="range"] { inline-size: 100%; min-inline-size: 0; min-block-size: 24px; accent-color: var(--accent); background: transparent; }
+.ms-tune-control output { min-inline-size: 4ch; text-align: end; color: var(--ink); font-size: 0.8125rem; }
+.ms-live-controls { display: grid; gap: var(--s-3); min-inline-size: 0; }
+.ms-control-row label { grid-column: 1 / -1; }
+.ms-control-row output { min-inline-size: 5ch; text-align: end; color: var(--ink); font-size: 0.8125rem; }
+[data-tier-hidden="true"] { display: none; }
+
+@media (max-width: 640px) {
+  .ms-toolbar { align-items: stretch; }
+  .ms-select-field { flex-basis: 100%; }
+  .ms-actions .btn { flex: 1 1 auto; }
+  .ms-card { inline-size: 100%; }
+  .ms-tune-list { max-block-size: 260px; }
+}

@@ -1,0 +1,11 @@
+/* 3D renderer surface: stage frame, WebGL canvas, HUD readout and fallback notice. */
+.rs-3d { position: relative; display: block; inline-size: 100%; block-size: clamp(360px, 56vh, 620px); min-block-size: 360px; background: var(--field); overflow: hidden; }
+.rs-canvas-3d { display: block; inline-size: 100%; block-size: 100%; min-block-size: 360px; touch-action: none; cursor: grab; background: var(--field); }
+.rs-canvas-3d:active { cursor: grabbing; }
+.rs-3d-hud { position: absolute; inset-block-start: var(--s-3); inset-inline-start: var(--s-3); z-index: var(--z-sticky); padding: var(--s-1) var(--s-2); background: var(--surface); border: var(--hairline) solid var(--border); color: var(--ink); font-family: var(--font-mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; pointer-events: none; }
+.rs-3d-empty { display: grid; gap: var(--s-2); place-items: center; padding: var(--s-7) var(--s-4); color: var(--muted); text-align: center; }
+.rs-3d-notice { padding: var(--s-2) var(--s-3); border: var(--hairline) solid var(--warning); background: var(--surface); color: var(--warning); font-size: 0.875rem; }
+@media (max-width: 640px) {
+  .rs-3d { block-size: 360px; }
+  .rs-3d-hud { inset-block-start: var(--s-2); inset-inline-start: var(--s-2); font-size: 0.75rem; }
+}

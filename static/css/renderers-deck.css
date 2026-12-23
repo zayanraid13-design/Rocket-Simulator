@@ -1,0 +1,19 @@
+/* Parameter deck, grouped SI controls and custom preset modal. Tokens only. */
+.rs-deck { display: grid; gap: var(--s-5); min-inline-size: 0; }
+.rs-deck-group { margin: 0; padding: 0; border: 0; display: grid; gap: var(--s-3); min-inline-size: 0; }
+.rs-deck-group > legend { padding: 0; margin-block-end: var(--s-2); color: var(--ink); font-weight: 700; font-size: 1rem; }
+.rs-param-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-3) var(--s-4); min-inline-size: 0; }
+.rs-param { display: grid; gap: var(--s-1); align-content: start; padding-block-end: var(--s-2); border-block-end: var(--hairline) solid var(--border); min-inline-size: 0; }
+.rs-param-label { color: var(--ink); font-weight: 600; font-size: 0.875rem; overflow-wrap: anywhere; }
+.rs-param-desc { margin: 0; color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.rs-param-control { display: flex; align-items: center; gap: var(--s-2); min-inline-size: 0; }
+.rs-param-input { inline-size: 100%; min-inline-size: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.rs-param-input[aria-invalid="true"] { border-color: var(--danger); }
+.rs-param-unit { color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; white-space: nowrap; }
+.rs-param-error { margin: 0; color: var(--danger); font-size: 0.8125rem; }
+.rs-custom-form { display: grid; gap: var(--s-3); min-inline-size: 0; }
+.rs-custom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; min-inline-size: 0; }
+.rs-custom-item { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: space-between; padding-block: var(--s-2); border-block-end: var(--hairline) solid var(--border); min-inline-size: 0; }
+.rs-custom-name { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; min-inline-size: 0; }
+.rs-custom-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.rs-custom-text { inline-size: 100%; min-block-size: 96px; font-family: var(--font-mono); font-size: 0.75rem; }

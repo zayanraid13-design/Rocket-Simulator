@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="privacy.pageTitle">Privacy: Rocket Simulator</title>
+<meta name="description" content="Privacy facts for Rocket Simulator: no accounts, no cookies, no analytics, and browser storage only.">
+<link rel="canonical" href="https://workers.dev/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Privacy: Rocket Simulator">
+<meta property="og:description" content="No accounts, no cookies, no analytics. Browser storage only.">
+<meta property="og:url" content="https://workers.dev/privacy.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy: Rocket Simulator">
+<meta name="twitter:description" content="No accounts, no cookies, no analytics. Browser storage only.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/legal.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="privacy.title">Privacy</h1>
+      <p class="section-lead" data-i18n="privacy.lead">Short version: no account, no analytics, no cookies, no CDN. The simulation runs in your browser and your settings stay on your device.</p>
+      <p class="legal-meta" data-i18n="privacy.updated">Effective date: 22 December 2026</p>
+    </div>
+  </section>
+  <section class="legal-prose">
+    <div class="container">
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s1.t">Short version</h2>
+        <p data-i18n="privacy.s1.b">Rocket Simulator has no accounts, no tracking cookies, no analytics and no external CDN. The site is a set of static files. All settings, presets and quiz progress stay in your browser storage on this device.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s2.t">Simulations run on your device</h2>
+        <p data-i18n="privacy.s2.b">The physics core is compiled to WebAssembly and runs inside your browser tab. Vehicle state, telemetry and Monte Carlo batches are computed on your CPU. Nothing from a simulation is sent to a server.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s3.t">Browser storage inventory</h2>
+        <p data-i18n="privacy.s3.b">The table lists every browser storage key that the site can write. Values are stored in localStorage on this device. SessionStorage holds only the active quiz session and is cleared when the tab closes.</p>
+        <div class="table-wrap">
+          <table class="data-table legal-table">
+            <caption data-i18n="privacy.table.caption">Storage keys used by Rocket Simulator</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="privacy.col.key">Key</th>
+                <th scope="col" data-i18n="privacy.col.type">Storage type</th>
+                <th scope="col" data-i18n="privacy.col.purpose">Purpose</th>
+                <th scope="col" data-i18n="privacy.col.default">Default</th>
+              </tr>
+            </thead>
+            <tbody id="storageInventoryBody"></tbody>
+          </table>
+        </div>
+        <p data-i18n="privacy.s3.note">You can clear all stored values from Settings with Reset settings, or from your browser site data controls. If storage is blocked, the site still works with default values.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s4.t">Hosting and network requests</h2>
+        <p data-i18n="privacy.s4.b">Static assets are served on Cloudflare Workers and Pages. Standard server logs such as IP address and time may be processed by the host. The site loads no third party scripts, fonts, pixels or analytics. Links to GitHub leave the site and follow GitHub terms.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s5.t">Offline package</h2>
+        <p data-i18n="privacy.s5.b">The offline package holds the same static files and runs on a loopback address on your own computer with a Python 3 launcher. It needs no network connection. Verify the SHA-256 checksum before use.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s6.t">Children and education</h2>
+        <p data-i18n="privacy.s6.b">The site collects no personal data, has no accounts and shows no advertising. Teachers can use every page in class without creating a user record for a student.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s7.t">Your choices</h2>
+        <p data-i18n="privacy.s7.b">You can change the language, theme and display options at any time in Settings. You can clear stored data from Settings or from your browser. Blocking storage keeps the site working with defaults.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="privacy.s8.t">Changes and contact</h2>
+        <p data-i18n="privacy.s8.b">We may update this page when the site changes. The effective date above shows the latest revision. For questions, use the project GitHub page at https://github.com.</p>
+      </article>
+      <p class="legal-footer-note" data-i18n="privacy.footerNote">This site keeps simulation state, settings, presets and quiz progress in browser storage only.</p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="/static/js/shell.js"></script>
+<script type="module" src="/static/js/privacy.js"></script>
+</body>
+</html>

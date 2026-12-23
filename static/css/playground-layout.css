@@ -1,0 +1,165 @@
+/* Playground workspace: lower panel tabs, telemetry summary, deck banner, sliders and compact MC stats. */
+
+.pg-workspace {
+  display: grid;
+  gap: var(--s-3);
+  min-inline-size: 0;
+}
+
+#playgroundWorkspaceTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  border-block-end: var(--hairline) solid var(--border);
+}
+
+.pg-tab {
+  min-block-size: var(--tap-min);
+  padding-inline: var(--s-3);
+  padding-block: var(--s-2);
+  border: var(--hairline) solid var(--border);
+  border-block-end: 0;
+  border-radius: var(--r-1) var(--r-1) 0 0;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.pg-tab:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.pg-tab[aria-selected="true"],
+.pg-tab.is-active {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.pg-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.pg-tab-panel {
+  display: grid;
+  gap: var(--s-4);
+  min-inline-size: 0;
+}
+
+.pg-tab-panel[hidden],
+.pg-workspace [hidden] {
+  display: none;
+}
+
+.pg-tel-summary {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-1);
+  min-inline-size: 0;
+}
+
+.pg-tel-summary h2 {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pg-tel-list {
+  margin: 0;
+}
+
+.pg-tel-value {
+  text-align: end;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+
+.pg-tel-list .spec-row {
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--s-2) var(--s-3);
+}
+
+.deck-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--field);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-1);
+  min-inline-size: 0;
+}
+
+.deck-banner-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+
+.rs-param-range {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 24px;
+  accent-color: var(--accent);
+  background: transparent;
+}
+
+/* Level filtering: keep all 58 rows in the DOM and hide the rows above the active tier. */
+#paramDeckContainer .rs-param[data-tier-hidden="true"],
+.rs-deck [data-tier-hidden="true"] {
+  display: none;
+}
+
+.mc-stats-wrap {
+  max-height: 240px;
+  overflow-y: auto;
+  border: var(--hairline) solid var(--border);
+}
+
+.mc-stats-wrap table {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .pg-tab {
+    flex: 1 1 auto;
+    padding-inline: var(--s-2);
+  }
+
+  .deck-banner {
+    align-items: stretch;
+  }
+
+  .deck-banner .btn {
+    inline-size: 100%;
+  }
+
+  .pg-tel-list .spec-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-tel-value {
+    text-align: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .pg-tab {
+    flex-basis: 100%;
+    border-block-end: var(--hairline) solid var(--border);
+    border-radius: 0;
+  }
+}

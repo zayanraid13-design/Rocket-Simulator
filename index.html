@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket Simulator: build, fly and orbit in your browser</title>
+<meta name="description" content="Orbital and landing physics in your browser. Fly a rocket from the pad to orbit with a Rust WebAssembly core.">
+<link rel="canonical" href="https://workers.dev">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Rocket Simulator: build, fly and orbit in your browser">
+<meta property="og:description" content="Orbital and landing physics in your browser.">
+<meta property="og:url" content="https://workers.dev">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rocket Simulator: build, fly and orbit in your browser">
+<meta name="twitter:description" content="Orbital and landing physics in your browser.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/renderers.css">
+<link rel="stylesheet" href="/static/css/home.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" aria-current="page" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="home-hero">
+    <div class="container home-hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker">Rust physics core. Browser flight. KS3 to university.</p>
+        <h1 data-i18n="home.h1">Orbital mechanics and booster landings you can fly.</h1>
+        <p class="hero-lead" data-i18n="home.lead">Tune a rocket, fly a gravity turn, circularize an orbit and land a first stage. One deterministic engine drives a 1D instrument tape, a 2D flight view and a 3D scene.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/playground.html" data-i18n="home.ctaPrimary">Open Playground</a>
+          <a class="btn btn-secondary" href="#levels">Start at Your Level</a>
+          <a class="btn btn-ghost" href="#teachers" data-i18n="nav.teachers">Teachers</a>
+        </div>
+        <p class="hero-note" data-i18n="home.note">Default preset: Falcon 9-class. Runs on CPU. No WebGL required for 1D and 2D.</p>
+      </div>
+      <div class="level-panel" id="levels">
+        <div class="level-panel-head">
+          <h2>Start at Your Level</h2>
+          <p class="level-default-note">KS3 default. Change the level at any time; the lab keeps your settings.</p>
+        </div>
+        <div class="level-grid" role="group" aria-label="Curriculum level">
+          <button type="button" class="level-card" data-level-card="ks3" aria-pressed="true">
+            <span class="level-name" data-i18n="level.ks3">KS3</span>
+            <span class="level-desc">4 core controls: Stage 1 thrust, Stage 1 propellant, launch pitch angle and payload mass.</span>
+          </button>
+          <button type="button" class="level-card" data-level-card="gcse-foundation" aria-pressed="false">
+            <span class="level-name" data-i18n="level.gcseFoundation">GCSE Foundation</span>
+            <span class="level-desc">Basic vehicle and environment values with simpler numbers.</span>
+          </button>
+          <button type="button" class="level-card" data-level-card="gcse-higher" aria-pressed="false">
+            <span class="level-name" data-i18n="level.gcseHigher">GCSE Higher</span>
+            <span class="level-desc">Adds staging, guidance, orbit targets and launch conditions.</span>
+          </button>
+          <button type="button" class="level-card" data-level-card="a-level" aria-pressed="false">
+            <span class="level-name" data-i18n="level.aLevel">A-Level</span>
+            <span class="level-desc">Adds aerodynamics, multi-stage vehicles and landing burns.</span>
+          </button>
+          <button type="button" class="level-card level-card-wide" data-level-card="university" aria-pressed="false">
+            <span class="level-name" data-i18n="level.university">University</span>
+            <span class="level-desc">All 58 parameters, centres of mass, actuator lags and full physics.</span>
+          </button>
+        </div>
+        <p class="field-hint" data-i18n="shortcuts.hint">Press ? to open this list. Alt plus 1 to 5 changes level, and Alt+T changes theme.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="launchTitle">
+    <div class="container">
+      <h2 id="launchTitle" data-i18n="home.explore.title">Keep going</h2>
+      <div class="launch-grid">
+        <article class="launch-card">
+          <h3><a href="/playground.html" data-i18n="home.explore.playground.t">Playground</a></h3>
+          <p data-i18n="home.explore.playground.b">Fly any preset, switch views mid-flight, pause and warp time.</p>
+          <a class="launch-link" href="/playground.html">Open Playground</a>
+        </article>
+        <article class="launch-card">
+          <h3><a href="/missions.html" data-i18n="home.explore.missions.t">Missions</a></h3>
+          <p data-i18n="home.explore.missions.b">Graded flights with checks for orbit, Max-Q and landing accuracy.</p>
+          <a class="launch-link" href="/missions.html">Open Missions</a>
+        </article>
+        <article class="launch-card">
+          <h3>Guides and Quiz</h3>
+          <p data-i18n="teachers.link.questions.b">Practice by curriculum level from KS3 to university, with worked derivations.</p>
+          <div class="launch-links">
+            <a class="launch-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a>
+            <a class="launch-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a>
+            <a class="launch-link" href="/questions.html" data-i18n="teachers.link.questions.t">Questions</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="teachers" aria-labelledby="teachersTitle">
+    <div class="container teachers-stack">
+      <div class="teachers-head">
+        <h2 id="teachersTitle" data-i18n="teachers.title">For teachers</h2>
+        <p class="section-lead" data-i18n="teachers.lead">Map each student level to syllabus topics, graded missions, interactive guides and practice questions. Every resource runs in the browser without an account.</p>
+      </div>
+      <div class="teachers-offline">
+        <div>
+          <h3 data-i18n="teachers.offlineTitle">Offline classroom deployment</h3>
+          <p data-i18n="teachers.offlineNote">Download RocketSim-Offline.zip and start the launcher for Windows, macOS or Linux. The lab serves from a loopback address on your own machine. No account, no tracking, no network connection. Check the SHA-256 value before use.</p>
+        </div>
+        <a class="btn btn-secondary" href="/download.html" data-i18n="teachers.download">Get the offline ZIP</a>
+      </div>
+      <div class="teacher-tabs" role="group" aria-label="Curriculum level">
+        <button type="button" class="teacher-tab" data-teacher-tab="ks3" aria-pressed="true" data-i18n="teachers.level.ks3">KS3</button>
+        <button type="button" class="teacher-tab" data-teacher-tab="gcse-foundation" aria-pressed="false" data-i18n="teachers.level.gcse-foundation">GCSE Foundation</button>
+        <button type="button" class="teacher-tab" data-teacher-tab="gcse-higher" aria-pressed="false" data-i18n="teachers.level.gcse-higher">GCSE Higher</button>
+        <button type="button" class="teacher-tab" data-teacher-tab="a-level" aria-pressed="false" data-i18n="teachers.level.a-level">A-Level</button>
+        <button type="button" class="teacher-tab" data-teacher-tab="university" aria-pressed="false" data-i18n="teachers.level.university">University</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table teachers-table">
+          <caption data-i18n="teachers.tableCaption">Curriculum map from KS3 to university</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="teachers.col.level">Level</th>
+              <th scope="col" data-i18n="teachers.col.topics">Syllabus topics</th>
+              <th scope="col" data-i18n="teachers.col.practice">Practice</th>
+              <th scope="col" data-i18n="teachers.col.guides">Interactive guides</th>
+              <th scope="col" data-i18n="teachers.col.missions">Graded missions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-level="ks3">
+              <th scope="row" data-i18n="teachers.level.ks3">KS3</th>
+              <td data-i18n="teachers.topics.ks3">Forces and motion; speed and acceleration; gravity and weight; energy stores and transfers; ratio and scale.</td>
+              <td><a href="/questions.html?level=ks3" data-i18n="teachers.practice.ks3">Practice: KS3 questions</a></td>
+              <td><span data-i18n="teachers.guides.ks3">Tsiolkovsky, thrust and gravity turn.</span> <a href="/rocketry-guide.html#rkDeltaV" data-i18n="nav.rocketry">Rocketry guide</a></td>
+              <td><span data-i18n="teachers.missions.ks3">Karman Hop: pass 100 km with a gentle load.</span> <a href="/missions.html#karman_hop" data-i18n="nav.missions">Missions</a></td>
+            </tr>
+            <tr data-level="gcse-foundation" hidden>
+              <th scope="row" data-i18n="teachers.level.gcse-foundation">GCSE Foundation</th>
+              <td data-i18n="teachers.topics.gcse-foundation">Speed and distance-time graphs; resultant forces and thrust; gravity and weight; work and energy; equation substitution with unit conversions; simpler numbers and scaffolded steps.</td>
+              <td><a href="/questions.html?level=gcse-foundation" data-i18n="teachers.practice.gcse-foundation">Practice: GCSE Foundation questions</a></td>
+              <td><span data-i18n="teachers.guides.gcse-foundation">Thrust, mass flow and Max-Q.</span> <a href="/rocketry-guide.html#rkThrust" data-i18n="nav.rocketry">Rocketry guide</a></td>
+              <td><span data-i18n="teachers.missions.gcse-foundation">Max-Q Survival: keep dynamic pressure and angle of attack low.</span> <a href="/missions.html#max_q_survival" data-i18n="nav.missions">Missions</a></td>
+            </tr>
+            <tr data-level="gcse-higher" hidden>
+              <th scope="row" data-i18n="teachers.level.gcse-higher">GCSE Higher</th>
+              <td data-i18n="teachers.topics.gcse-higher">Equations of motion (v = u + at, v^2 = u^2 + 2as); Newton second law; momentum and impulse; work, energy and power; orbital motion and satellites; density and pressure.</td>
+              <td><a href="/questions.html?level=gcse-higher" data-i18n="teachers.practice.gcse-higher">Practice: GCSE Higher questions</a></td>
+              <td><span data-i18n="teachers.guides.gcse-higher">Staging, vis-viva and orbit energy.</span> <a href="/rocketry-guide.html#rkStaging" data-i18n="nav.rocketry">Rocketry guide</a> <a href="/orbital-guide.html#obVisViva" data-i18n="nav.orbital">Orbital guide</a></td>
+              <td><span data-i18n="teachers.missions.gcse-higher">LEO Insertion: reach a near-circular orbit with propellant left.</span> <a href="/missions.html#leo_insertion" data-i18n="nav.missions">Missions</a></td>
+            </tr>
+            <tr data-level="a-level" hidden>
+              <th scope="row" data-i18n="teachers.level.a-level">A-Level</th>
+              <td data-i18n="teachers.topics.a-level">SUVAT and calculus kinematics; projectile motion; Newtonian gravitation and circular orbits; rocket propulsion and Tsiolkovsky; impulse and momentum; exponential atmosphere models.</td>
+              <td><a href="/questions.html?level=a-level" data-i18n="teachers.practice.a-level">Practice: A-Level questions</a></td>
+              <td><span data-i18n="teachers.guides.a-level">Tsiolkovsky, Hohmann transfer and quaternions.</span> <a href="/rocketry-guide.html#rkDeltaV" data-i18n="nav.rocketry">Rocketry guide</a> <a href="/orbital-guide.html#obHohmann" data-i18n="nav.orbital">Orbital guide</a></td>
+              <td><span data-i18n="teachers.missions.a-level">LEO Insertion and Booster Pinpoint landing.</span> <a href="/missions.html#leo_insertion" data-i18n="nav.missions">Missions</a></td>
+            </tr>
+            <tr data-level="university" hidden>
+              <th scope="row" data-i18n="teachers.level.university">University</th>
+              <td data-i18n="teachers.topics.university">Six-degree-of-freedom rigid-body dynamics; quaternions and attitude kinematics; Tsiolkovsky and staging optimization; US Standard Atmosphere 1976; Keplerian elements, vis-viva and Hohmann transfer; J2 perturbation; RK4 integration; static margin and aerodynamics.</td>
+              <td><a href="/questions.html?level=university" data-i18n="teachers.practice.university">Practice: University questions</a></td>
+              <td><span data-i18n="teachers.guides.university">Quaternions, Keplerian elements, Hohmann transfer and static margin.</span> <a href="/orbital-guide.html#obQuat" data-i18n="nav.orbital">Orbital guide</a> <a href="/rocketry-guide.html#rkMargin" data-i18n="nav.rocketry">Rocketry guide</a></td>
+              <td><span data-i18n="teachers.missions.university">Booster Pinpoint landing from the 70 km MECO state and LEO Insertion.</span> <a href="/missions.html#booster_pinpoint" data-i18n="nav.missions">Missions</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="field-hint" data-i18n="teachers.note">GCSE Foundation and GCSE Higher are separate levels. Foundation uses simpler numbers and scaffolded steps. Higher adds multi-step algebra and orbital motion.</p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="/static/js/shell.js"></script>
+<script type="module" src="/static/js/home.js"></script>
+</body>
+</html>

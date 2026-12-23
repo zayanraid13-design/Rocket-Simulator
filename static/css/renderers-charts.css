@@ -1,0 +1,27 @@
+/* Telemetry charts, explicit-height chart boxes and Monte Carlo panel surfaces. */
+.rs-charts { display: grid; gap: var(--s-3); min-inline-size: 0; }
+.rs-charts-title { font-size: 1.125rem; }
+.rs-charts-empty { color: var(--muted); }
+.rs-charts-grid { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 861px) {
+  .rs-charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.rs-chart-panel { margin: 0; padding: var(--s-2); border: var(--hairline) solid var(--border); background: var(--surface); display: grid; gap: var(--s-1); min-inline-size: 0; }
+.rs-chart-panel figcaption { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.rs-chart-box { position: relative; inline-size: 100%; block-size: 200px; min-inline-size: 0; background: var(--field); border: var(--hairline) solid var(--border); }
+.rs-chart-box canvas { display: block; inline-size: 100%; block-size: 100%; }
+.rs-chart-table { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
+.rs-chart-data { inline-size: 100%; min-inline-size: 520px; }
+.rs-mc-form { display: grid; gap: var(--s-3); }
+.rs-mc-row { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 641px) {
+  .rs-mc-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.rs-mc-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.rs-mc-status { color: var(--muted); font-size: 0.875rem; min-block-size: 1.4em; }
+.rs-mc-stats { margin: 0; min-inline-size: 0; }
+#mcStatsTable { inline-size: 100%; }
+#mcHistogramCanvas { inline-size: 100%; block-size: 100%; }
+.rs-charts .field-error,
+.rs-mc-form .field-error { color: var(--danger); }
+input[aria-invalid="true"] { border-color: var(--danger); }

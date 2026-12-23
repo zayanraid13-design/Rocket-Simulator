@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#131512"/>
+  <rect x="32.5" y="32.5" width="1135" height="565" fill="none" stroke="#7C8874" stroke-width="1"/>
+  <g transform="translate(830 120)">
+    <path d="M0 320C60 150 250 30 330 90" fill="none" stroke="#ECEAE1" stroke-width="5" stroke-linecap="round"/>
+    <path d="M30 330L250 40l42 108L90 330z" fill="none" stroke="#F0A35A" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="66" cy="300" r="14" fill="#F0A35A"/>
+  </g>
+  <text x="80" y="250" font-family="Segoe UI, system-ui, sans-serif" font-size="84" font-weight="700" fill="#ECEAE1">Rocket Simulator</text>
+  <text x="80" y="316" font-family="Segoe UI, system-ui, sans-serif" font-size="30" fill="#B9BCB0">Six-degree-of-freedom flight lab in your browser</text>
+  <line x1="80" y1="486" x2="1120" y2="486" stroke="#363C33" stroke-width="2"/>
+  <line x1="80" y1="540" x2="1120" y2="540" stroke="#363C33" stroke-width="2"/>
+  <text x="80" y="524" font-family="Cascadia Code, Consolas, monospace" font-size="22" fill="#F0A35A">WASM</text>
+  <text x="300" y="524" font-family="Cascadia Code, Consolas, monospace" font-size="22" fill="#F0A35A">120 Hz RK4</text>
+  <text x="580" y="524" font-family="Cascadia Code, Consolas, monospace" font-size="22" fill="#F0A35A">US76</text>
+  <text x="760" y="524" font-family="Cascadia Code, Consolas, monospace" font-size="22" fill="#F0A35A">J2</text>
+</svg>

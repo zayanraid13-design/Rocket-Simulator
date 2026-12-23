@@ -1,0 +1,90 @@
+/* Locked colour, type, spacing, radius and layer tokens. Raw hex lives only here, in palette-modes.css, favicon.svg and og-card.*. */
+
+:root {
+  color-scheme: dark;
+  --bg: #131512;
+  --surface: #1A1D19;
+  --surface-2: #232720;
+  --field: #0F110E;
+  --overlay: #2B3029;
+  --border: #363C33;
+  --border-strong: #7C8874;
+  --ink: #ECEAE1;
+  --muted: #B9BCB0;
+  --faint: #979B8E;
+  --accent: #F0A35A;
+  --on-accent: #131512;
+  --success: #74C08E;
+  --warning: #D9A441;
+  --danger: #EA7A6C;
+  --info: #74B3D6;
+  --focus-ring: #F0A35A;
+  --scroll-track: #0F110E;
+  --scroll-thumb: #5C6656;
+  --chart-1: var(--accent);
+  --chart-2: var(--info);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --scene-earth: #1E241F;
+  --scene-sky: var(--bg);
+  --scene-earth-line: var(--border-strong);
+  --scene-vehicle: var(--ink);
+  --scene-plume: var(--accent);
+  --scene-heat: var(--danger);
+  --scene-star: var(--faint);
+
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", monospace;
+  --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Sans Math", serif;
+
+  --r-0: 0;
+  --r-1: 1px;
+  --r-2: 2px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-drawer: 300;
+  --z-backdrop: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
+
+  --content-max: 1180px;
+  --prose-max: 68ch;
+  --tap-min: 40px;
+  --hairline: 1px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F2F0E8;
+  --surface: #E8E5DA;
+  --surface-2: #DEDACD;
+  --field: #F5F3EC;
+  --overlay: #D2CDBE;
+  --border: #B4AE9C;
+  --border-strong: #6E6858;
+  --ink: #18191B;
+  --muted: #45463F;
+  --faint: #55574E;
+  --accent: #96350A;
+  --on-accent: #F5F3EC;
+  --success: #1B6035;
+  --warning: #704A00;
+  --danger: #A1261D;
+  --info: #1A537A;
+  --focus-ring: #96350A;
+  --scroll-track: #DEDACD;
+  --scroll-thumb: #6E6858;
+  --scene-earth: #C9C3B2;
+}

@@ -1,0 +1,18 @@
+{
+  "colorGroups": [
+    {
+      "query": "tag:#community/Architecture_Decisions_and_Contracts",
+      "color": {
+        "a": 1,
+        "rgb": 5142951
+      }
+    },
+    {
+      "query": "tag:#community/Edge_Cases_and_Risks",
+      "color": {
+        "a": 1,
+        "rgb": 12234924
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="missions.pageTitle">Missions: Rocket Simulator</title>
+<meta name="description" content="Four graded flights with fixed pass limits: Karman Hop, Max-Q Survival, LEO Insertion and Booster Pinpoint. Live telemetry grading with the rocket equations sheet.">
+<link rel="canonical" href="https://workers.dev/missions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Missions: Rocket Simulator">
+<meta property="og:description" content="Four graded flights with fixed pass limits and live telemetry grading.">
+<meta property="og:url" content="https://workers.dev/missions.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Missions: Rocket Simulator">
+<meta name="twitter:description" content="Four graded flights with fixed pass limits and live telemetry grading.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/renderers.css">
+<link rel="stylesheet" href="/static/css/missions.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" aria-current="page" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="missions.title">Missions</h1>
+      <p class="section-lead" data-i18n="missions.lead">Four graded flights. Each mission checks live telemetry from the physics engine against fixed pass limits. The engine is deterministic, so a pass is repeatable.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="ms-toolbar">
+        <div class="field ms-select-field">
+          <label for="missionSelect" data-i18n="missions.selectLabel">Mission</label>
+          <select id="missionSelect" class="select"></select>
+        </div>
+        <div class="ms-actions">
+          <button type="button" class="btn btn-primary" id="missionRunBtn" data-i18n="missions.run">Run mission</button>
+          <button type="button" class="btn btn-secondary" id="missionResetBtn" data-i18n="missions.reset">Reset</button>
+          <button type="button" class="btn btn-ghost" id="equationsBtn" data-i18n="equations.open">Equations sheet</button>
+        </div>
+      </div>
+      <p class="ms-status" id="missionStatus" role="status" data-i18n="missions.status.idle">Ready. Select a mission and press Run mission.</p>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="msCardsTitle">
+    <div class="container">
+      <h2 id="msCardsTitle" data-i18n="missions.cards.title">Mission cards</h2>
+      <div id="missionCards" class="ms-cards" role="group" aria-labelledby="msCardsTitle"></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container split-4-8">
+      <div class="panel ms-brief" aria-labelledby="msBriefMission">
+        <div class="panel-head">
+          <h2 id="msBriefMission">Karman Hop</h2>
+        </div>
+        <div class="panel-body">
+          <dl class="ms-brief-list">
+            <div class="ms-brief-row"><dt data-i18n="missions.objective">Objective</dt><dd id="msObjective"></dd></div>
+            <div class="ms-brief-row"><dt data-i18n="missions.setup">Default setup</dt><dd id="msSetup"></dd></div>
+            <div class="ms-brief-row"><dt data-i18n="missions.limits">Pass limits</dt><dd id="msLimits"></dd></div>
+            <div class="ms-brief-row"><dt data-i18n="missions.hint">Hint</dt><dd id="msHint"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="panel ms-live" aria-labelledby="msLiveTitle">
+        <div class="panel-head">
+          <h2 id="msLiveTitle" data-i18n="missions.liveTitle">Live telemetry</h2>
+        </div>
+        <div class="panel-body">
+          <dl class="spec-list">
+            <div class="spec-row"><dt data-i18n="missions.live.time">Time</dt><dd id="msLiveTime">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.alt">Altitude</dt><dd id="msLiveAlt">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.speed">Speed</dt><dd id="msLiveSpeed">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.mach">Mach</dt><dd id="msLiveMach">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.q">Dynamic pressure</dt><dd id="msLiveQ">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.maxN">Peak inertial load</dt><dd id="msLiveMaxN">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.prop">Propellant left</dt><dd id="msLiveProp">0</dd></div>
+            <div class="spec-row"><dt data-i18n="missions.live.stage">Active stage</dt><dd id="msLiveStage">0</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="msControlsTitle">
+    <div class="container split-8-4">
+      <section id="missionTunePanel" class="panel ms-tune" aria-label="Tune parameters" data-i18n-aria="missions.tune.title"></section>
+      <section id="missionLiveControls" class="panel ms-live-controls" aria-label="Live controls" data-i18n-aria="missions.liveControls.title"></section>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="msCriteriaTitle">
+    <div class="container">
+      <h2 id="msCriteriaTitle" data-i18n="missions.criteriaTitle">Pass criteria</h2>
+      <p class="field-hint" data-i18n="missions.criteriaNote">The table updates while the flight runs. Each criterion shows Met, Not met or Pending in text, not colour alone.</p>
+      <div class="table-wrap">
+        <table id="missionCriteriaTable" class="data-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="missions.colCriterion">Criterion</th>
+              <th scope="col" data-i18n="missions.colRequired">Required</th>
+              <th scope="col" data-i18n="missions.colActual">Actual</th>
+              <th scope="col" data-i18n="missions.colState">State</th>
+            </tr>
+          </thead>
+          <tbody id="msCriteriaBody"></tbody>
+        </table>
+      </div>
+      <table id="msCriteriaDysTable" class="data-table dys-table">
+        <caption data-i18n="missions.criteriaTitle">Pass criteria</caption>
+        <tbody id="msCriteriaDysBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="msResultTitle">
+    <div class="container">
+      <div id="missionResult" class="panel ms-result" hidden>
+        <div class="panel-head">
+          <h2 id="msResultTitle" data-i18n="missions.resultTitle">Debrief</h2>
+        </div>
+        <div class="panel-body">
+          <p id="msGradeWord" class="ms-result-word"></p>
+          <dl class="spec-list">
+            <div class="spec-row"><dt data-i18n="missions.grade">Grade</dt><dd id="msGrade"></dd></div>
+            <div class="spec-row"><dt data-i18n="missions.score">Score</dt><dd id="msScore"></dd></div>
+            <div class="spec-row"><dt data-i18n="missions.time">End time</dt><dd id="msTime"></dd></div>
+          </dl>
+          <h3 data-i18n="missions.metricsTitle">Graded telemetry</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="missions.colCriterion">Criterion</th>
+                  <th scope="col" data-i18n="missions.colRequired">Required</th>
+                  <th scope="col" data-i18n="missions.colActual">Actual</th>
+                  <th scope="col" data-i18n="missions.colState">State</th>
+                </tr>
+              </thead>
+              <tbody id="msMetricsBody"></tbody>
+            </table>
+          </div>
+          <p class="ms-failed"><strong data-i18n="missions.failed">Failed criteria</strong>: <span id="msFailed"></span></p>
+          <div class="ms-actions">
+            <button type="button" class="btn btn-primary" id="msReplayBtn" data-i18n="missions.replay">Replay mission</button>
+            <button type="button" class="btn btn-secondary" id="msNextBtn" data-i18n="missions.next">Next mission</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div class="drawer" id="equationsDrawer" hidden></div>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="/static/js/mission-controls.js"></script>
+<script type="module" src="/static/js/missions.js"></script>
+<script type="module" src="/static/js/shell.js"></script>
+</body>
+</html>

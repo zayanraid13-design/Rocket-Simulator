@@ -1,0 +1,56 @@
+/* Home landing: hero, level picker, launch cards and compact teacher map. */
+.home-hero { padding-block: var(--s-7) var(--s-6); background: var(--bg); border-block-end: var(--hairline) solid var(--border); }
+.home-hero-grid { display: grid; gap: var(--s-5) var(--s-6); align-items: start; }
+.home-hero-grid > * { min-inline-size: 0; }
+.hero-kicker { margin: 0; color: var(--accent); font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.hero-copy h1 { max-inline-size: 18ch; font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.05; }
+
+.level-panel { display: grid; gap: var(--s-3); padding: var(--s-4); background: var(--surface); border: var(--hairline) solid var(--border-strong); border-radius: var(--r-1); }
+.level-panel-head { display: grid; gap: var(--s-1); }
+.level-panel-head h2 { font-size: 1.125rem; }
+.level-default-note { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.level-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.level-card { display: grid; gap: var(--s-1); align-content: start; min-block-size: var(--tap-min); padding: var(--s-3); color: var(--ink); text-align: start;
+  background: var(--field); border: var(--hairline) solid var(--border); border-radius: var(--r-1); cursor: pointer; }
+.level-card:hover { border-color: var(--border-strong); }
+.level-card[aria-pressed="true"] { background: var(--surface-2); border-color: var(--accent); }
+.level-card-wide { grid-column: 1 / -1; }
+.level-name { font-weight: 700; font-size: 0.9375rem; }
+.level-card[aria-pressed="true"] .level-name { color: var(--accent); }
+.level-desc { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+
+.launch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.launch-card { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-4); background: var(--surface); border: var(--hairline) solid var(--border); }
+.launch-card h3 { font-size: 1.0625rem; }
+.launch-card h3 a { color: var(--ink); text-decoration: none; }
+.launch-card h3 a:hover { color: var(--accent); text-decoration: underline; }
+.launch-card p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+.launch-link { color: var(--accent); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.launch-link:hover { text-decoration: underline; }
+.launch-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+
+.teachers-stack { display: grid; gap: var(--s-4); }
+.teachers-head { display: grid; gap: var(--s-2); }
+.teachers-offline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4);
+  background: var(--surface); border: var(--hairline) solid var(--border); }
+.teachers-offline > div { flex: 1 1 320px; min-inline-size: 0; }
+.teachers-offline h3 { font-size: 1rem; margin-block-end: var(--s-1); }
+.teachers-offline p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+.teacher-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.teacher-tab { min-block-size: var(--tap-min); padding-inline: var(--s-3); color: var(--muted); font-size: 0.875rem; background: var(--field);
+  border: var(--hairline) solid var(--border); border-radius: var(--r-1); cursor: pointer; }
+.teacher-tab:hover { color: var(--ink); border-color: var(--border-strong); }
+.teacher-tab[aria-pressed="true"] { color: var(--ink); background: var(--surface-2); border-color: var(--accent); }
+.teachers-table tr[hidden] { display: none; }
+.teachers-table th[scope="row"] { color: var(--ink); font-size: 0.9375rem; letter-spacing: 0; text-transform: none; white-space: normal; }
+.teachers-table td { min-inline-size: 7rem; }
+.teachers-table td:nth-child(2) { min-inline-size: 14rem; max-inline-size: 34ch; }
+.teachers-table td a { display: inline-block; margin-inline-end: var(--s-2); }
+
+@media (min-width: 901px) { .home-hero-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+@media (max-width: 760px) { .launch-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) {
+  .home-hero { padding-block: var(--s-6) var(--s-5); }
+  .level-grid { grid-template-columns: minmax(0, 1fr); }
+  .level-card-wide { grid-column: auto; }
+}

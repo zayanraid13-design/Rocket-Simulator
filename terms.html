@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="terms.pageTitle">Terms: Rocket Simulator</title>
+<meta name="description" content="Terms of use for Rocket Simulator: educational simulator, non-operational disclaimer, proprietary licence and third party notices.">
+<link rel="canonical" href="https://workers.dev/terms.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Terms: Rocket Simulator">
+<meta property="og:description" content="Terms of use, educational disclaimer and licences for Rocket Simulator.">
+<meta property="og:url" content="https://workers.dev/terms.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Terms: Rocket Simulator">
+<meta name="twitter:description" content="Terms of use, educational disclaimer and licences for Rocket Simulator.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/legal.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="terms.title">Terms of use</h1>
+      <p class="section-lead" data-i18n="terms.lead">These terms cover use of the Rocket Simulator site and its offline package. The project is an educational simulator, not an operational flight tool.</p>
+      <p class="legal-meta" data-i18n="terms.updated">Effective date: 22 December 2026</p>
+    </div>
+  </section>
+  <section class="legal-prose">
+    <div class="container">
+      <article class="legal-section">
+        <h2 data-i18n="terms.s1.t">Agreement and effective date</h2>
+        <p data-i18n="terms.s1.b">By using Rocket Simulator you agree to these terms. They take effect on 22 December 2026 and apply to the hosted site and the offline package.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s2.t">What this site is</h2>
+        <p data-i18n="terms.s2.b">Rocket Simulator is an educational flight simulator that runs in your browser on a WebAssembly physics core. Models are simplified: US Standard Atmosphere 1976, lookup aerodynamics, point mass gravity with J2 and rigid body dynamics. Values are teaching estimates.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s3.t">Educational and non-operational disclaimer</h2>
+        <p data-i18n="terms.s3.b">Flight values are simulations for teaching and study. Do not use them for real vehicle design, flight operations, range safety, hardware control or safety critical decisions. Do not use output for actual launch or propulsion work.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s4.t">Offline package and checksum</h2>
+        <p data-i18n="terms.s4.b">The offline package is provided as is. Verify the SHA-256 checksum before use. The local server binds to a loopback address only and needs Python 3. The launchers open the local site in your browser.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s5.t">Acceptable use</h2>
+        <p data-i18n="terms.s5.b">Do not use the site for unlawful activity, do not disrupt the hosting service, do not remove licence notices, and do not claim that this project is certified for operational use.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s6.t">Intellectual property and licence</h2>
+        <p>Copyright (c) 2026 Zayan Raid. All Rights Reserved. The Rocket Simulator source code, original guide text and diagrams, bespoke glyphs and the favicon are proprietary. No copying, modification, distribution, sublicensing or commercial use is allowed without prior written permission. Third party components remain under their own licences: Three.js 0.170.0 MIT, Chart.js 4.4.1 MIT and the Rust crates listed in THIRD_PARTY_NOTICES.md. The project name is not a trademark.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s7.t">Disclaimer of warranties</h2>
+        <p data-i18n="terms.s7.b">The site and offline package are provided without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s8.t">Limitation of liability</h2>
+        <p data-i18n="terms.s8.b">To the extent permitted by law, the author is not liable for direct, indirect, incidental or consequential loss that results from use of the site, its output or the offline package. Nothing in these terms limits liability that cannot be limited by law.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s9.t">Changes to these terms</h2>
+        <p data-i18n="terms.s9.b">We may update these terms when the project changes. The effective date on this page shows the latest revision. Continued use after a change means you accept the revised terms.</p>
+      </article>
+      <article class="legal-section">
+        <h2 data-i18n="terms.s10.t">Contact</h2>
+        <p>This project is governed by the laws of England and Wales. Copyright (c) 2026 Zayan Raid. All rights reserved. For questions about these terms, use the project GitHub page at https://github.com.</p>
+      </article>
+      <p class="legal-footer-note" data-i18n="terms.footerNote">Open educational project. Flight values are simulations, not engineering data.</p>
+      <p class="legal-footer-note">Copyright (c) 2026 Zayan Raid. All Rights Reserved.</p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="/static/js/shell.js"></script>
+</body>
+</html>

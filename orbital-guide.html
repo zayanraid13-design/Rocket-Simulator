@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Guide: Rocket Simulator</title>
+<meta name="description" content="Interactive orbital mechanics derivations: quaternions, Keplerian elements, vis-viva and the Hohmann transfer with live parameter sandboxes.">
+<link rel="canonical" href="https://workers.dev/orbital-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Orbital Guide: Rocket Simulator">
+<meta property="og:description" content="Interactive orbital mechanics derivations with live parameter sandboxes.">
+<meta property="og:url" content="https://workers.dev/orbital-guide.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orbital Guide: Rocket Simulator">
+<meta name="twitter:description" content="Interactive orbital mechanics derivations with live parameter sandboxes.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/renderers.css">
+<link rel="stylesheet" href="/static/css/guides.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" aria-current="page" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="guide.ob.title">Orbital guide</h1>
+      <p class="section-lead" data-i18n="guide.ob.lead">Four worked derivations: quaternions, Keplerian elements, vis-viva and the Hohmann transfer. Change any value to see the numbers update.</p>
+      <div class="guide-actions">
+        <button type="button" class="btn btn-secondary" id="equationsBtn">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-equations"></use></svg>
+          <span data-i18n="equations.open">Equations sheet</span>
+        </button>
+        <a class="btn btn-secondary" href="/questions.html?level=a-level" data-i18n="guide.questions">Practice questions</a>
+        <a class="btn btn-ghost" href="/rocketry-guide.html" data-i18n="guide.toRocketry">Rocketry guide</a>
+        <a class="btn btn-ghost" href="/missions.html" data-i18n="guide.toMissions">Graded missions</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container guide-layout">
+      <nav class="guide-toc" aria-labelledby="tocTitle">
+        <h2 id="tocTitle" data-i18n="guide.toc">On this page</h2>
+        <ol class="guide-toc-list">
+          <li class="spec-row"><a href="#sec-quat">01 Quaternions</a></li>
+          <li class="spec-row"><a href="#sec-elements">02 Keplerian elements</a></li>
+          <li class="spec-row"><a href="#sec-visviva">03 Vis-viva</a></li>
+          <li class="spec-row"><a href="#sec-hohmann">04 Hohmann transfer</a></li>
+        </ol>
+      </nav>
+      <div class="guide-body" id="guideSandboxContainer">
+        <section class="guide-section" id="sec-quat">
+          <h2 data-i18n="guide.ob.s1.title">Quaternions</h2>
+          <p data-i18n="guide.ob.s1.p1">A unit quaternion stores one rotation as a scalar and a vector axis. The scalar-first form [w, x, y, z] maps body vectors into the inertial frame, and the engine renormalizes it every substep.</p>
+          <p class="math guide-formula">q = [cos(θ/2), sin(θ/2) n]</p>
+          <div class="panel guide-widget" id="obQuat">
+            <div class="panel-head"><h3 data-i18n="guide.ob.w1">Quaternion sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.ob.ex1">For theta = 90 degrees about +z, q = [cos 45 degrees, 0, 0, sin 45 degrees] = [0.7071, 0, 0, 0.7071]. Composing q_x(90 degrees) with q_z(90 degrees) gives [0.5, 0.5, -0.5, 0.5] with norm 1.000000.</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-elements">
+          <h2 data-i18n="guide.ob.s2.title">Keplerian elements</h2>
+          <p data-i18n="guide.ob.s2.p1">Two distances set the size and shape of an orbit. Perigee and apogee radii give the semi-major axis and the eccentricity, and Kepler’s third law gives the period.</p>
+          <p class="math guide-formula">a = (r<sub>p</sub> + r<sub>a</sub>)/2; e = (r<sub>a</sub> − r<sub>p</sub>)/(r<sub>a</sub> + r<sub>p</sub>); T = 2π √(a<sup>3</sup>/μ)</p>
+          <div class="panel guide-widget" id="obElements">
+            <div class="panel-head"><h3 data-i18n="guide.ob.w2">Orbit shape sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table guide-defs">
+              <caption data-i18n="guide.ob.tbl.caption">Keplerian elements in plain words</caption>
+              <thead><tr><th scope="col" data-i18n="guide.ob.tbl.symbol">Symbol</th><th scope="col" data-i18n="guide.ob.tbl.meaning">Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>a</td><td data-i18n="guide.ob.el.a">Semi-major axis: half the long axis, sets the orbital period.</td></tr>
+                <tr><td>e</td><td data-i18n="guide.ob.el.e">Eccentricity: 0 for a circle, below 1 for a closed ellipse.</td></tr>
+                <tr><td>i</td><td data-i18n="guide.ob.el.i">Inclination: angle between the orbit plane and the equator.</td></tr>
+                <tr><td>Ω</td><td data-i18n="guide.ob.el.omega0">Longitude of the ascending node: where the orbit crosses the equator going north.</td></tr>
+                <tr><td>ω</td><td data-i18n="guide.ob.el.omega">Argument of periapsis: angle from the ascending node to the closest point.</td></tr>
+                <tr><td>ν</td><td data-i18n="guide.ob.el.nu">True anomaly: angle from periapsis to the current position.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.ob.ex2">Perigee 200 km (r_p = 6578 km) and apogee 400 km (r_a = 6778 km) give a = 6678 km, e = 200 / 13356 = 0.01497 and T = 5431.0 s = 90.52 min.</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-visviva">
+          <h2 data-i18n="guide.ob.s3.title">Vis-viva</h2>
+          <p data-i18n="guide.ob.s3.p1">Vis-viva relates speed to the distance from the central body. For a circular orbit the radius equals the semi-major axis, and the specific orbital energy is negative.</p>
+          <p class="math guide-formula">v = √(μ (2/r − 1/a)); v<sub>c</sub> = √(μ/r); ε = −μ/(2a)</p>
+          <div class="panel guide-widget" id="obVisViva">
+            <div class="panel-head"><h3 data-i18n="guide.ob.w3">Circular orbit sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.ob.ex3">A 200 km circular orbit has r = 6578 km, v = 7.784 km/s, T = 5309.5 s = 88.49 min and specific energy -30.30 MJ/kg.</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-hohmann">
+          <h2 data-i18n="guide.ob.s4.title">Hohmann transfer</h2>
+          <p data-i18n="guide.ob.s4.p1">A Hohmann transfer uses two impulses: one to raise apogee onto an ellipse, and one at apogee to circularize. It is the cheapest two-burn transfer between coplanar circular orbits.</p>
+          <p class="math guide-formula">a<sub>t</sub> = (r<sub>1</sub> + r<sub>2</sub>)/2; Δv<sub>1</sub> = v<sub>p</sub> − v<sub>c1</sub>; Δv<sub>2</sub> = v<sub>c2</sub> − v<sub>a</sub></p>
+          <div class="panel guide-widget" id="obHohmann">
+            <div class="panel-head"><h3 data-i18n="guide.ob.w4">Hohmann transfer sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <figure class="guide-diagram">
+            <svg viewBox="0 0 300 180" role="img" aria-labelledby="hmTitle hmDesc">
+              <title id="hmTitle">Hohmann transfer between two circular orbits</title>
+              <desc id="hmDesc">Two concentric circles around a centre point joined by a half ellipse that touches the inner circle on the right and the outer circle on the left.</desc>
+              <circle cx="150" cy="90" r="24" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+              <circle cx="150" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"></circle>
+              <path d="M174 90 A 47 34 0 0 0 80 90" fill="none" stroke="var(--accent)" stroke-width="1.5"></path>
+              <circle cx="150" cy="90" r="2.5" fill="currentColor"></circle>
+              <text x="178" y="84" fill="currentColor" font-size="11">r1</text>
+              <text x="74" y="84" fill="currentColor" font-size="11">r2</text>
+            </svg>
+            <figcaption data-i18n="guide.ob.fig4">Schematic of a Hohmann transfer from an inner circular orbit to an outer one. Not to scale.</figcaption>
+          </figure>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.ob.ex4">From 300 km LEO (r1 = 6678 km) to GEO (r2 = 42164 km): v_c1 = 7.726 km/s, v_c2 = 3.075 km/s, transfer a = 24421 km, dv1 = 2.426 km/s, dv2 = 1.467 km/s, total 3.893 km/s, transfer time 5.28 h.</p>
+          </div>
+        </section>
+        <p class="guide-note" data-i18n="guide.ob.note">Sandboxes use closed-form two-body estimates for teaching. The flight engine adds J2 gravity and drag in WebAssembly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="drawer" id="equationsDrawer" hidden></div>
+<script type="module" src="/static/js/guides-orbital.js"></script>
+<script type="module" src="/static/js/shell.js"></script>
+</body>
+</html>

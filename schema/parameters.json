@@ -1,0 +1,885 @@
+{
+  "schema_version": 1,
+  "abi_version": 1,
+  "dispersion": {
+    "distribution": "normal",
+    "truncate_sigma": 3
+  },
+  "groups": [
+    {
+      "id": "propulsion",
+      "i18n": "param.group.propulsion"
+    },
+    {
+      "id": "mass",
+      "i18n": "param.group.mass"
+    },
+    {
+      "id": "aero",
+      "i18n": "param.group.aero"
+    },
+    {
+      "id": "guidance",
+      "i18n": "param.group.guidance"
+    },
+    {
+      "id": "environment",
+      "i18n": "param.group.environment"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "s1.prop_mass",
+      "sid": 1,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 50,
+      "max": 3000000,
+      "default": 411000,
+      "step": 10,
+      "label_i18n": "param.s1.prop_mass.label",
+      "i18n": "param.s1.prop_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.003
+      }
+    },
+    {
+      "id": "s1.dry_mass",
+      "sid": 2,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 30,
+      "max": 500000,
+      "default": 22200,
+      "step": 10,
+      "label_i18n": "param.s1.dry_mass.label",
+      "i18n": "param.s1.dry_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "s1.thrust_vac",
+      "sid": 3,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "N",
+      "min": 1000,
+      "max": 45000000,
+      "default": 8227000,
+      "step": 1000,
+      "label_i18n": "param.s1.thrust_vac.label",
+      "i18n": "param.s1.thrust_vac.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.01
+      }
+    },
+    {
+      "id": "s1.isp_vac",
+      "sid": 4,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "s",
+      "min": 150,
+      "max": 480,
+      "default": 311,
+      "step": 0.5,
+      "label_i18n": "param.s1.isp_vac.label",
+      "i18n": "param.s1.isp_vac.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "s1.exit_area",
+      "sid": 5,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "m^2",
+      "min": 0.01,
+      "max": 200,
+      "default": 3.7,
+      "step": 0.01,
+      "label_i18n": "param.s1.exit_area.label",
+      "i18n": "param.s1.exit_area.desc"
+    },
+    {
+      "id": "s1.restarts",
+      "sid": 6,
+      "group": "propulsion",
+      "type": "int",
+      "unit": "1",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "step": 1,
+      "label_i18n": "param.s1.restarts.label",
+      "i18n": "param.s1.restarts.desc"
+    },
+    {
+      "id": "s2.prop_mass",
+      "sid": 7,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 0,
+      "max": 1500000,
+      "default": 111500,
+      "step": 10,
+      "label_i18n": "param.s2.prop_mass.label",
+      "i18n": "param.s2.prop_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.003
+      }
+    },
+    {
+      "id": "s2.dry_mass",
+      "sid": 8,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 0,
+      "max": 200000,
+      "default": 3900,
+      "step": 10,
+      "label_i18n": "param.s2.dry_mass.label",
+      "i18n": "param.s2.dry_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "s2.thrust_vac",
+      "sid": 9,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "N",
+      "min": 0,
+      "max": 10000000,
+      "default": 981000,
+      "step": 1000,
+      "label_i18n": "param.s2.thrust_vac.label",
+      "i18n": "param.s2.thrust_vac.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.01
+      }
+    },
+    {
+      "id": "s2.isp_vac",
+      "sid": 10,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "s",
+      "min": 150,
+      "max": 500,
+      "default": 348,
+      "step": 0.5,
+      "label_i18n": "param.s2.isp_vac.label",
+      "i18n": "param.s2.isp_vac.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "s2.exit_area",
+      "sid": 11,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "m^2",
+      "min": 0.01,
+      "max": 200,
+      "default": 4.6,
+      "step": 0.01,
+      "label_i18n": "param.s2.exit_area.label",
+      "i18n": "param.s2.exit_area.desc"
+    },
+    {
+      "id": "s2.ignition_delay",
+      "sid": 12,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "s",
+      "min": 0,
+      "max": 60,
+      "default": 3,
+      "step": 0.1,
+      "label_i18n": "param.s2.ignition_delay.label",
+      "i18n": "param.s2.ignition_delay.desc"
+    },
+    {
+      "id": "s3.prop_mass",
+      "sid": 13,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 0,
+      "max": 500000,
+      "default": 0,
+      "step": 10,
+      "label_i18n": "param.s3.prop_mass.label",
+      "i18n": "param.s3.prop_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.003
+      }
+    },
+    {
+      "id": "s3.dry_mass",
+      "sid": 14,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 0,
+      "max": 100000,
+      "default": 0,
+      "step": 10,
+      "label_i18n": "param.s3.dry_mass.label",
+      "i18n": "param.s3.dry_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "s3.thrust_vac",
+      "sid": 15,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "N",
+      "min": 0,
+      "max": 5000000,
+      "default": 0,
+      "step": 1000,
+      "label_i18n": "param.s3.thrust_vac.label",
+      "i18n": "param.s3.thrust_vac.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.01
+      }
+    },
+    {
+      "id": "s3.isp_vac",
+      "sid": 16,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "s",
+      "min": 150,
+      "max": 500,
+      "default": 420,
+      "step": 0.5,
+      "label_i18n": "param.s3.isp_vac.label",
+      "i18n": "param.s3.isp_vac.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "s3.exit_area",
+      "sid": 17,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "m^2",
+      "min": 0.01,
+      "max": 100,
+      "default": 1.0,
+      "step": 0.01,
+      "label_i18n": "param.s3.exit_area.label",
+      "i18n": "param.s3.exit_area.desc"
+    },
+    {
+      "id": "s3.ignition_delay",
+      "sid": 18,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "s",
+      "min": 0,
+      "max": 60,
+      "default": 3,
+      "step": 0.1,
+      "label_i18n": "param.s3.ignition_delay.label",
+      "i18n": "param.s3.ignition_delay.desc"
+    },
+    {
+      "id": "payload_mass",
+      "sid": 19,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 0,
+      "max": 500000,
+      "default": 17400,
+      "step": 10,
+      "label_i18n": "param.payload_mass.label",
+      "i18n": "param.payload_mass.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.01
+      }
+    },
+    {
+      "id": "fairing_mass",
+      "sid": 20,
+      "group": "propulsion",
+      "type": "float",
+      "unit": "kg",
+      "min": 0,
+      "max": 30000,
+      "default": 1900,
+      "step": 10,
+      "label_i18n": "param.fairing_mass.label",
+      "i18n": "param.fairing_mass.desc"
+    },
+    {
+      "id": "s1.diameter",
+      "sid": 21,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0.2,
+      "max": 15,
+      "default": 3.7,
+      "step": 0.01,
+      "label_i18n": "param.s1.diameter.label",
+      "i18n": "param.s1.diameter.desc"
+    },
+    {
+      "id": "s1.length",
+      "sid": 22,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 1,
+      "max": 80,
+      "default": 47,
+      "step": 0.1,
+      "label_i18n": "param.s1.length.label",
+      "i18n": "param.s1.length.desc"
+    },
+    {
+      "id": "s1.dry_com",
+      "sid": 23,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 80,
+      "default": 18,
+      "step": 0.1,
+      "label_i18n": "param.s1.dry_com.label",
+      "i18n": "param.s1.dry_com.desc"
+    },
+    {
+      "id": "s1.prop_com",
+      "sid": 24,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 80,
+      "default": 14,
+      "step": 0.1,
+      "label_i18n": "param.s1.prop_com.label",
+      "i18n": "param.s1.prop_com.desc"
+    },
+    {
+      "id": "s2.diameter",
+      "sid": 25,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0.2,
+      "max": 12,
+      "default": 3.7,
+      "step": 0.01,
+      "label_i18n": "param.s2.diameter.label",
+      "i18n": "param.s2.diameter.desc"
+    },
+    {
+      "id": "s2.length",
+      "sid": 26,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 1,
+      "max": 30,
+      "default": 12.6,
+      "step": 0.1,
+      "label_i18n": "param.s2.length.label",
+      "i18n": "param.s2.length.desc"
+    },
+    {
+      "id": "s2.dry_com",
+      "sid": 27,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 30,
+      "default": 5,
+      "step": 0.1,
+      "label_i18n": "param.s2.dry_com.label",
+      "i18n": "param.s2.dry_com.desc"
+    },
+    {
+      "id": "s2.prop_com",
+      "sid": 28,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 30,
+      "default": 4,
+      "step": 0.1,
+      "label_i18n": "param.s2.prop_com.label",
+      "i18n": "param.s2.prop_com.desc"
+    },
+    {
+      "id": "s3.diameter",
+      "sid": 29,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0.2,
+      "max": 12,
+      "default": 3.0,
+      "step": 0.01,
+      "label_i18n": "param.s3.diameter.label",
+      "i18n": "param.s3.diameter.desc"
+    },
+    {
+      "id": "s3.length",
+      "sid": 30,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 1,
+      "max": 30,
+      "default": 6.0,
+      "step": 0.1,
+      "label_i18n": "param.s3.length.label",
+      "i18n": "param.s3.length.desc"
+    },
+    {
+      "id": "s3.dry_com",
+      "sid": 31,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 30,
+      "default": 2.5,
+      "step": 0.1,
+      "label_i18n": "param.s3.dry_com.label",
+      "i18n": "param.s3.dry_com.desc"
+    },
+    {
+      "id": "s3.prop_com",
+      "sid": 32,
+      "group": "mass",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 30,
+      "default": 2.0,
+      "step": 0.1,
+      "label_i18n": "param.s3.prop_com.label",
+      "i18n": "param.s3.prop_com.desc"
+    },
+    {
+      "id": "ref_area",
+      "sid": 33,
+      "group": "aero",
+      "type": "float",
+      "unit": "m^2",
+      "min": 0.05,
+      "max": 300,
+      "default": 10.75,
+      "step": 0.01,
+      "label_i18n": "param.ref_area.label",
+      "i18n": "param.ref_area.desc"
+    },
+    {
+      "id": "ref_length",
+      "sid": 34,
+      "group": "aero",
+      "type": "float",
+      "unit": "m",
+      "min": 0.2,
+      "max": 15,
+      "default": 3.7,
+      "step": 0.01,
+      "label_i18n": "param.ref_length.label",
+      "i18n": "param.ref_length.desc"
+    },
+    {
+      "id": "cd0",
+      "sid": 35,
+      "group": "aero",
+      "type": "float",
+      "unit": "1",
+      "min": 0.05,
+      "max": 1.5,
+      "default": 0.3,
+      "step": 0.01,
+      "label_i18n": "param.cd0.label",
+      "i18n": "param.cd0.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.08
+      }
+    },
+    {
+      "id": "wave_drag_scale",
+      "sid": 36,
+      "group": "aero",
+      "type": "float",
+      "unit": "1",
+      "min": 0,
+      "max": 2.5,
+      "default": 1.0,
+      "step": 0.05,
+      "label_i18n": "param.wave_drag_scale.label",
+      "i18n": "param.wave_drag_scale.desc"
+    },
+    {
+      "id": "cl_alpha",
+      "sid": 37,
+      "group": "aero",
+      "type": "float",
+      "unit": "rad^-1",
+      "min": 0.5,
+      "max": 8,
+      "default": 3.2,
+      "step": 0.1,
+      "label_i18n": "param.cl_alpha.label",
+      "i18n": "param.cl_alpha.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.05
+      }
+    },
+    {
+      "id": "cp_offset",
+      "sid": 38,
+      "group": "aero",
+      "type": "float",
+      "unit": "m",
+      "min": -10,
+      "max": 100,
+      "default": 30,
+      "step": 0.1,
+      "label_i18n": "param.cp_offset.label",
+      "i18n": "param.cp_offset.desc",
+      "dispersion": {
+        "mode": "absolute",
+        "sigma": 0.05
+      }
+    },
+    {
+      "id": "aero_curve_id",
+      "sid": 39,
+      "group": "aero",
+      "type": "enum",
+      "unit": "1",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "label_i18n": "param.aero_curve_id.label",
+      "i18n": "param.aero_curve_id.desc",
+      "options": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "gimbal_limit",
+      "sid": 40,
+      "group": "guidance",
+      "type": "float",
+      "unit": "rad",
+      "min": 0,
+      "max": 0.35,
+      "default": 0.14,
+      "step": 0.005,
+      "label_i18n": "param.gimbal_limit.label",
+      "i18n": "param.gimbal_limit.desc",
+      "dispersion": {
+        "mode": "absolute",
+        "sigma": 0.005
+      }
+    },
+    {
+      "id": "gimbal_rate",
+      "sid": 41,
+      "group": "guidance",
+      "type": "float",
+      "unit": "rad/s",
+      "min": 0.05,
+      "max": 2.0,
+      "default": 0.5,
+      "step": 0.01,
+      "label_i18n": "param.gimbal_rate.label",
+      "i18n": "param.gimbal_rate.desc"
+    },
+    {
+      "id": "gimbal_tau",
+      "sid": 42,
+      "group": "guidance",
+      "type": "float",
+      "unit": "s",
+      "min": 0.01,
+      "max": 0.5,
+      "default": 0.08,
+      "step": 0.005,
+      "label_i18n": "param.gimbal_tau.label",
+      "i18n": "param.gimbal_tau.desc",
+      "dispersion": {
+        "mode": "relative",
+        "sigma": 0.1
+      }
+    },
+    {
+      "id": "rcs_torque",
+      "sid": 43,
+      "group": "guidance",
+      "type": "float",
+      "unit": "N*m",
+      "min": 0,
+      "max": 500000,
+      "default": 20000,
+      "step": 100,
+      "label_i18n": "param.rcs_torque.label",
+      "i18n": "param.rcs_torque.desc"
+    },
+    {
+      "id": "rcs_tau",
+      "sid": 44,
+      "group": "guidance",
+      "type": "float",
+      "unit": "s",
+      "min": 0.02,
+      "max": 1.0,
+      "default": 0.1,
+      "step": 0.01,
+      "label_i18n": "param.rcs_tau.label",
+      "i18n": "param.rcs_tau.desc"
+    },
+    {
+      "id": "pitch_kick",
+      "sid": 45,
+      "group": "guidance",
+      "type": "float",
+      "unit": "deg",
+      "min": 0,
+      "max": 25,
+      "default": 3.0,
+      "step": 0.1,
+      "label_i18n": "param.pitch_kick.label",
+      "i18n": "param.pitch_kick.desc",
+      "dispersion": {
+        "mode": "absolute",
+        "sigma": 0.2
+      }
+    },
+    {
+      "id": "pitch_kick_duration",
+      "sid": 46,
+      "group": "guidance",
+      "type": "float",
+      "unit": "s",
+      "min": 1,
+      "max": 30,
+      "default": 8.0,
+      "step": 0.1,
+      "label_i18n": "param.pitch_kick_duration.label",
+      "i18n": "param.pitch_kick_duration.desc"
+    },
+    {
+      "id": "guidance_mode",
+      "sid": 47,
+      "group": "guidance",
+      "type": "enum",
+      "unit": "1",
+      "min": 0,
+      "max": 3,
+      "default": 1,
+      "step": 1,
+      "label_i18n": "param.guidance_mode.label",
+      "i18n": "param.guidance_mode.desc",
+      "options": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "target_orbit_alt",
+      "sid": 48,
+      "group": "guidance",
+      "type": "float",
+      "unit": "m",
+      "min": 100000,
+      "max": 600000,
+      "default": 200000,
+      "step": 1000,
+      "label_i18n": "param.target_orbit_alt.label",
+      "i18n": "param.target_orbit_alt.desc"
+    },
+    {
+      "id": "landing_burn_alt",
+      "sid": 49,
+      "group": "guidance",
+      "type": "float",
+      "unit": "m",
+      "min": 500,
+      "max": 8000,
+      "default": 2500,
+      "step": 50,
+      "label_i18n": "param.landing_burn_alt.label",
+      "i18n": "param.landing_burn_alt.desc"
+    },
+    {
+      "id": "launch_lat",
+      "sid": 50,
+      "group": "environment",
+      "type": "float",
+      "unit": "deg",
+      "min": -90,
+      "max": 90,
+      "default": 28.5,
+      "step": 0.1,
+      "label_i18n": "param.launch_lat.label",
+      "i18n": "param.launch_lat.desc"
+    },
+    {
+      "id": "launch_lon",
+      "sid": 51,
+      "group": "environment",
+      "type": "float",
+      "unit": "deg",
+      "min": -180,
+      "max": 180,
+      "default": -80.6,
+      "step": 0.1,
+      "label_i18n": "param.launch_lon.label",
+      "i18n": "param.launch_lon.desc"
+    },
+    {
+      "id": "launch_alt",
+      "sid": 52,
+      "group": "environment",
+      "type": "float",
+      "unit": "m",
+      "min": 0,
+      "max": 5000,
+      "default": 0,
+      "step": 1,
+      "label_i18n": "param.launch_alt.label",
+      "i18n": "param.launch_alt.desc"
+    },
+    {
+      "id": "launch_azimuth",
+      "sid": 53,
+      "group": "environment",
+      "type": "float",
+      "unit": "deg",
+      "min": 0,
+      "max": 360,
+      "default": 45,
+      "step": 0.1,
+      "label_i18n": "param.launch_azimuth.label",
+      "i18n": "param.launch_azimuth.desc",
+      "dispersion": {
+        "mode": "absolute",
+        "sigma": 0.25
+      }
+    },
+    {
+      "id": "wind_speed",
+      "sid": 54,
+      "group": "environment",
+      "type": "float",
+      "unit": "m/s",
+      "min": 0,
+      "max": 100,
+      "default": 5,
+      "step": 0.5,
+      "label_i18n": "param.wind_speed.label",
+      "i18n": "param.wind_speed.desc",
+      "dispersion": {
+        "mode": "absolute",
+        "sigma": 1.5
+      }
+    },
+    {
+      "id": "wind_dir",
+      "sid": 55,
+      "group": "environment",
+      "type": "float",
+      "unit": "deg",
+      "min": 0,
+      "max": 360,
+      "default": 270,
+      "step": 1,
+      "label_i18n": "param.wind_dir.label",
+      "i18n": "param.wind_dir.desc",
+      "dispersion": {
+        "mode": "absolute",
+        "sigma": 5
+      }
+    },
+    {
+      "id": "wind_shear_index",
+      "sid": 56,
+      "group": "environment",
+      "type": "float",
+      "unit": "1",
+      "min": 0,
+      "max": 3,
+      "default": 1.0,
+      "step": 0.1,
+      "label_i18n": "param.wind_shear_index.label",
+      "i18n": "param.wind_shear_index.desc"
+    },
+    {
+      "id": "max_q_limit",
+      "sid": 57,
+      "group": "environment",
+      "type": "float",
+      "unit": "Pa",
+      "min": 5000,
+      "max": 100000,
+      "default": 35000,
+      "step": 500,
+      "label_i18n": "param.max_q_limit.label",
+      "i18n": "param.max_q_limit.desc"
+    },
+    {
+      "id": "max_g_limit",
+      "sid": 58,
+      "group": "environment",
+      "type": "float",
+      "unit": "1",
+      "min": 1,
+      "max": 15,
+      "default": 6,
+      "step": 0.1,
+      "label_i18n": "param.max_g_limit.label",
+      "i18n": "param.max_g_limit.desc"
+    }
+  ]
+}

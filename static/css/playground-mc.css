@@ -1,0 +1,57 @@
+/* Monte Carlo drawer: worker progress row, cancel control and tall histogram canvas. */
+.mc-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+#mcProgressBar {
+  flex: 1 1 160px;
+  min-inline-size: 120px;
+  block-size: 12px;
+  inline-size: 100%;
+  accent-color: var(--accent);
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+
+#mcProgressText {
+  flex: 1 1 140px;
+  min-inline-size: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+#mcCancelBtn {
+  min-inline-size: 88px;
+}
+
+.mc-canvas-box {
+  display: block;
+  inline-size: 100%;
+  background: var(--field);
+  border: 1px solid var(--border);
+  padding: 0;
+}
+
+#mcCanvas {
+  display: block;
+  inline-size: 100%;
+  min-height: 340px;
+  block-size: 340px;
+  background: var(--field);
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 480px) {
+  #mcProgressBar {
+    flex-basis: 100%;
+  }
+
+  #mcProgressText {
+    flex: 1 1 auto;
+  }
+}

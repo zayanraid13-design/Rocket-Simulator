@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocketry Guide: Rocket Simulator</title>
+<meta name="description" content="Interactive rocket physics derivations: Tsiolkovsky rocket equation, thrust and mass flow, static margin, gravity turn and Max-Q with live parameter sandboxes.">
+<link rel="canonical" href="https://workers.dev/rocketry-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Rocketry Guide: Rocket Simulator">
+<meta property="og:description" content="Interactive rocket physics derivations with live parameter sandboxes.">
+<meta property="og:url" content="https://workers.dev/rocketry-guide.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rocketry Guide: Rocket Simulator">
+<meta name="twitter:description" content="Interactive rocket physics derivations with live parameter sandboxes.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/renderers.css">
+<link rel="stylesheet" href="/static/css/guides.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" aria-current="page" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="guide.rk.title">Rocketry guide</h1>
+      <p class="section-lead" data-i18n="guide.rk.lead">Five worked derivations: the rocket equation, thrust and mass flow, static margin, gravity turns and Max-Q. Change any value to see the numbers update.</p>
+      <div class="guide-actions">
+        <button type="button" class="btn btn-secondary" id="equationsBtn">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-equations"></use></svg>
+          <span data-i18n="equations.open">Equations sheet</span>
+        </button>
+        <a class="btn btn-secondary" href="/questions.html?level=gcse-higher" data-i18n="guide.questions">Practice questions</a>
+        <a class="btn btn-ghost" href="/orbital-guide.html" data-i18n="guide.toOrbital">Orbital guide</a>
+        <a class="btn btn-ghost" href="/missions.html" data-i18n="guide.toMissions">Graded missions</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container guide-layout">
+      <nav class="guide-toc" aria-labelledby="tocTitle">
+        <h2 id="tocTitle" data-i18n="guide.toc">On this page</h2>
+        <ol class="guide-toc-list">
+          <li class="spec-row"><a href="#sec-dv">01 Tsiolkovsky rocket equation</a></li>
+          <li class="spec-row"><a href="#sec-thrust">02 Thrust and mass flow</a></li>
+          <li class="spec-row"><a href="#sec-margin">03 Centre of pressure and static margin</a></li>
+          <li class="spec-row"><a href="#sec-gravity">04 Gravity turn</a></li>
+          <li class="spec-row"><a href="#sec-maxq">05 Max-Q</a></li>
+        </ol>
+      </nav>
+      <div class="guide-body" id="guideSandboxContainer">
+        <section class="guide-section" id="sec-dv">
+          <h2 data-i18n="guide.rk.s1.title">Tsiolkovsky rocket equation</h2>
+          <p data-i18n="guide.rk.s1.p1">A rocket gains speed by throwing mass out the back. With no air and no gravity loss, the ideal speed change depends on the exhaust velocity and the mass ratio.</p>
+          <p class="math guide-formula">Δv = I<sub>sp</sub> g<sub>0</sub> ln(m<sub>0</sub> / m<sub>f</sub>)</p>
+          <div class="panel guide-widget" id="rkDeltaV">
+            <div class="panel-head"><h3 data-i18n="guide.rk.w1">Ideal speed change sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="panel guide-widget" id="rkStaging">
+            <div class="panel-head"><h3 data-i18n="guide.rk.w1b">Single stage versus two stages</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.rk.ex1">Sounding rocket: m0 = 550 kg, mf = 100 kg, Isp = 230 s. Exhaust velocity is 2255.53 m/s, the mass ratio is 5.5, and ideal delta-v is 3845.11 m/s.</p>
+            <p data-i18n="guide.rk.ex2">Payload 100 kg, two stages with 100 kg dry mass and 400 kg propellant each, exhaust velocity 2800 m/s (Isp 280 s with g0 rounded to 10 m/s squared). One stage gives 3638.0 m/s. Two stages give 6203.6 m/s, drawn as contribution bars.</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-thrust">
+          <h2 data-i18n="guide.rk.s2.title">Thrust and mass flow</h2>
+          <p data-i18n="guide.rk.s2.p1">Vacuum thrust sets the mass flow through the nozzle. Ambient pressure pushes back on the exit plane, so the same engine gives less thrust at sea level.</p>
+          <p class="math guide-formula">F = F<sub>vac</sub> − p<sub>a</sub> A<sub>e</sub>; ṁ = F<sub>vac</sub> / (I<sub>sp</sub> g<sub>0</sub>)</p>
+          <div class="panel guide-widget" id="rkThrust">
+            <div class="panel-head"><h3 data-i18n="guide.rk.w2">Thrust sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.rk.ex3">F_vac = 26000 N and Isp = 230 s give 11.53 kg/s. With Ae = 0.09 m squared and Pe = 0, thrust is 16880.8 N at sea level (101325 Pa) and 24263.0 N at 12 km (19300 Pa).</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-margin">
+          <h2 data-i18n="guide.rk.s3.title">Centre of pressure and static margin</h2>
+          <p data-i18n="guide.rk.s3.p1">Static margin is the distance from the centre of mass to the centre of pressure, measured in body calibers. A positive margin near one caliber is stable without being too stiff.</p>
+          <p class="math guide-formula">SM = (x<sub>CoP</sub> − x<sub>CoM</sub>) / d</p>
+          <div class="panel guide-widget" id="rkMargin">
+            <div class="panel-head"><h3 data-i18n="guide.rk.w3">Static margin sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <p class="field-hint" data-i18n="guide.rk.stability">Stability labels: more than 1 caliber is stable, 0 to 1 is marginal, below 0 is unstable.</p>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.rk.ex4">Payload 20 kg, propellant 450 kg, dry mass 80 kg. Stations: engine datum 0 m, propellant CoM 1.6 m, dry CoM 3.2 m, payload 5.5 m, x_CoP 4.1 m, caliber d = 0.45 m. Liftoff CoM is 1.975 m with 4.72 caliber margin. At burnout CoM is 3.660 m with 0.98 caliber margin, so the rocket becomes marginal.</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-gravity">
+          <h2 data-i18n="guide.rk.s4.title">Gravity turn</h2>
+          <p data-i18n="guide.rk.s4.p1">A small pitch kick after liftoff tilts the thrust into the horizontal. Gravity then bends the velocity vector while the rocket keeps flying near zero angle of attack.</p>
+          <p class="math guide-formula">v<sub>h</sub> = v sin δ; v<sub>v</sub> = v cos δ</p>
+          <div class="panel guide-widget" id="rkGravityTurn">
+            <div class="panel-head"><h3 data-i18n="guide.rk.w4">Gravity turn sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <figure class="guide-diagram">
+            <svg viewBox="0 0 280 150" role="img" aria-labelledby="gtTitle gtDesc">
+              <title id="gtTitle">Velocity vector split by a small pitch kick</title>
+              <desc id="gtDesc">A right triangle with speed v on the hypotenuse, horizontal component v sin delta along the base and vertical component v cos delta on the vertical side.</desc>
+              <path d="M30 120 L30 20 L210 120 Z" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+              <path d="M30 100 L50 100 L50 120" fill="none" stroke="var(--border-strong)" stroke-width="1"></path>
+              <text x="140" y="138" fill="currentColor" font-size="12">v sin δ</text>
+              <text x="16" y="74" fill="currentColor" font-size="12" transform="rotate(-90 16 74)">v cos δ</text>
+              <text x="128" y="64" fill="currentColor" font-size="12">v</text>
+            </svg>
+            <figcaption data-i18n="guide.rk.fig4">Schematic of the velocity split after the pitch kick. Not to scale.</figcaption>
+          </figure>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.rk.ex5">At v = 300 m/s and a 3 degree kick, horizontal speed is 15.70 m/s and vertical speed is 299.59 m/s.</p>
+          </div>
+        </section>
+        <section class="guide-section" id="sec-maxq">
+          <h2 data-i18n="guide.rk.s5.title">Max-Q</h2>
+          <p data-i18n="guide.rk.s5.p1">Dynamic pressure rises with density and with the square of air-relative speed. It peaks in the lower atmosphere near Mach 1 to 2 and sets the structural load.</p>
+          <p class="math guide-formula">q = ½ ρ v<sup>2</sup>; v = M a</p>
+          <div class="panel guide-widget" id="rkMaxQ">
+            <div class="panel-head"><h3 data-i18n="guide.rk.w5">Max-Q sandbox</h3></div>
+            <div class="panel-body" data-widget-body></div>
+          </div>
+          <div class="guide-example">
+            <h3 data-i18n="guide.exampleWorked">Worked example</h3>
+            <p data-i18n="guide.rk.ex6">At 12 km, M = 1.2, a = 295.07 m/s and rho = 0.3103 kg per cubic metre. Speed is 354.08 m/s and q is about 19.45 kPa.</p>
+          </div>
+        </section>
+        <p class="guide-note" data-i18n="guide.rk.note">Sandboxes use closed-form estimates for teaching. The flight engine runs separate physics in WebAssembly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="drawer" id="equationsDrawer" hidden></div>
+<script type="module" src="/static/js/guides-rocketry.js"></script>
+<script type="module" src="/static/js/shell.js"></script>
+</body>
+</html>

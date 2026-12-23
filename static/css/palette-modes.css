@@ -1,0 +1,148 @@
+/* Colourblind palettes and high contrast overrides. Raw hex is allowed in this file only (plus tokens.css). */
+
+/* Deuteranopia: Okabe-Ito derived. Accent moves to orange, danger to vermilion, success to blue. */
+:root[data-colorblind="deuteranopia"] {
+  --accent: #F0A35A;
+  --on-accent: #131512;
+  --success: #56B4E9;
+  --warning: #E69F00;
+  --danger: #D55E00;
+  --info: #9FC7E8;
+  --chart-1: #F0A35A;
+  --chart-2: #56B4E9;
+  --chart-3: #E69F00;
+  --chart-4: #9FC7E8;
+  --scene-plume: #F0A35A;
+  --scene-heat: #D55E00;
+}
+:root[data-colorblind="deuteranopia"][data-theme="light"] {
+  --accent: #8A4B00;
+  --on-accent: #F5F3EC;
+  --success: #005C8A;
+  --warning: #7A5300;
+  --danger: #A33F00;
+  --info: #1F5D86;
+  --chart-1: #8A4B00;
+  --chart-2: #005C8A;
+  --chart-3: #7A5300;
+  --chart-4: #1F5D86;
+}
+
+/* Tritanopia: accent moves to red-orange, info to teal, warning to magenta-grey. */
+:root[data-colorblind="tritanopia"] {
+  --accent: #E69F00;
+  --on-accent: #131512;
+  --success: #00B8A9;
+  --warning: #C77DD6;
+  --danger: #D55E00;
+  --info: #7FD4C8;
+  --chart-1: #E69F00;
+  --chart-2: #7FD4C8;
+  --chart-3: #00B8A9;
+  --chart-4: #C77DD6;
+  --scene-plume: #E69F00;
+  --scene-heat: #D55E00;
+}
+:root[data-colorblind="tritanopia"][data-theme="light"] {
+  --accent: #7A5300;
+  --on-accent: #F5F3EC;
+  --success: #00695F;
+  --warning: #7A3A8A;
+  --danger: #A33F00;
+  --info: #0F6B62;
+  --chart-1: #7A5300;
+  --chart-2: #0F6B62;
+  --chart-3: #00695F;
+  --chart-4: #7A3A8A;
+}
+
+/* Monochrome: greys only, accent uses weight and ink. */
+:root[data-colorblind="monochrome"] {
+  --bg: #121212;
+  --surface: #1B1B1B;
+  --surface-2: #252525;
+  --field: #0D0D0D;
+  --overlay: #2E2E2E;
+  --border: #3B3B3B;
+  --border-strong: #9A9A9A;
+  --ink: #F0F0F0;
+  --muted: #C4C4C4;
+  --faint: #A3A3A3;
+  --accent: #E0E0E0;
+  --on-accent: #121212;
+  --success: #CFCFCF;
+  --warning: #BDBDBD;
+  --danger: #F0F0F0;
+  --info: #D2D2D2;
+  --focus-ring: #F0F0F0;
+  --scroll-track: #0D0D0D;
+  --scroll-thumb: #6A6A6A;
+  --chart-1: #F0F0F0;
+  --chart-2: #BDBDBD;
+  --chart-3: #D2D2D2;
+  --chart-4: #9E9E9E;
+  --scene-earth: #202020;
+  --scene-earth-line: #9A9A9A;
+  --scene-vehicle: #F0F0F0;
+  --scene-plume: #E0E0E0;
+  --scene-heat: #F0F0F0;
+  --scene-star: #A3A3A3;
+}
+:root[data-colorblind="monochrome"][data-theme="light"] {
+  --bg: #F2F2F0;
+  --surface: #E6E6E2;
+  --surface-2: #DADAD4;
+  --field: #F8F8F5;
+  --overlay: #CFCFC8;
+  --border: #B0B0A6;
+  --border-strong: #5E5E56;
+  --ink: #161616;
+  --muted: #444444;
+  --faint: #565656;
+  --accent: #1E1E1E;
+  --on-accent: #F2F2F0;
+  --success: #2C2C2C;
+  --warning: #3C3C3C;
+  --danger: #111111;
+  --info: #333333;
+  --focus-ring: #1E1E1E;
+  --scroll-track: #DADAD4;
+  --scroll-thumb: #5E5E56;
+  --chart-1: #1E1E1E;
+  --chart-2: #444444;
+  --chart-3: #333333;
+  --chart-4: #666666;
+  --scene-earth: #C6C6BC;
+}
+
+/* High contrast in the dark theme: stronger borders, field joins the page, ink stays AAA. */
+:root[data-hc="on"] {
+  --surface: #171A16;
+  --surface-2: #20241E;
+  --field: #131512;
+  --overlay: #242822;
+  --border: #8E9A86;
+  --border-strong: #C9D2C0;
+  --ink: #F5F4EE;
+  --muted: #D8DACF;
+  --faint: #C2C5B8;
+  --accent: #FFB673;
+  --focus-ring: #FFB673;
+  --scroll-thumb: #98A48E;
+}
+
+/* High contrast in the light theme. */
+:root[data-hc="on"][data-theme="light"] {
+  --surface: #ECE9DE;
+  --surface-2: #E0DCD0;
+  --field: #F2F0E8;
+  --overlay: #D8D3C5;
+  --border: #57534A;
+  --border-strong: #2B2A26;
+  --ink: #0E0F10;
+  --muted: #34352F;
+  --faint: #46483F;
+  --accent: #7E2C06;
+  --focus-ring: #7E2C06;
+  --scroll-thumb: #4C4840;
+}

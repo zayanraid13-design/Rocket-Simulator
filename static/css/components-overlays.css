@@ -1,0 +1,159 @@
+/* Overlays: modal layers, drawers, backdrop and layer scroll lock. */
+@import url('./components-modals.css');
+
+body.rs-layer-open {
+  overflow: hidden;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  overflow-y: auto;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background: var(--bg);
+  opacity: 0.86;
+}
+
+.modal-card {
+  position: relative;
+  z-index: var(--z-modal);
+  inline-size: min(100%, 560px);
+  max-block-size: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--r-1);
+}
+
+.modal-card.modal-wide {
+  inline-size: min(100%, 680px);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  border-block-end: var(--hairline) solid var(--border);
+}
+
+.modal-head h2 {
+  font-size: 1.25rem;
+}
+
+.modal-head .modal-sub {
+  margin-block-start: var(--s-1);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  max-inline-size: 52ch;
+}
+
+.modal-close {
+  margin-block-start: -6px;
+  margin-inline-end: -8px;
+}
+
+.modal-body {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  overflow-y: auto;
+}
+
+.modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-block-start: var(--hairline) solid var(--border);
+}
+
+.modal-foot .foot-note {
+  flex: 1 1 200px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* Drawer layer, slides in from the inline end. */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer-panel {
+  position: relative;
+  z-index: var(--z-drawer);
+  inline-size: min(100%, 400px);
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-inline-start: var(--hairline) solid var(--border-strong);
+  overflow-y: auto;
+}
+
+.drawer .modal-backdrop {
+  z-index: calc(var(--z-drawer) - 1);
+}
+
+/* Tooltip-style hint row used in settings */
+.hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: var(--hairline) solid var(--border);
+  background: var(--field);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.hint-row .keycap {
+  color: var(--ink);
+}
+
+/* Equation level highlight inside the drawer */
+.eq-section[data-eq-level="current"] {
+  padding-inline-start: var(--s-2);
+  border-inline-start: 2px solid var(--accent);
+}
+
+.eq-level-badge {
+  margin-inline-start: var(--s-2);
+  vertical-align: middle;
+  white-space: normal;
+}
+
+.eq-section > summary {
+  overflow-wrap: anywhere;
+}
+
+/* Settings sections and device mode list share the overlay spacing */
+.settings-section {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.settings-section > h3 {
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground: Rocket Simulator</title>
+<meta name="description" content="Fly a preset, pause, warp time, edit 58 parameters and switch between 1D, 2D and 3D views without losing state.">
+<link rel="canonical" href="https://workers.dev/playground.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Playground: Rocket Simulator">
+<meta property="og:description" content="Fly a rocket from the pad, warp time, read live charts and switch between 1D, 2D and 3D views.">
+<meta property="og:url" content="https://workers.dev/playground.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playground: Rocket Simulator">
+<meta name="twitter:description" content="Fly a rocket from the pad, warp time, read live charts and switch between 1D, 2D and 3D views.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/renderers.css">
+<link rel="stylesheet" href="/static/css/playground-mc.css">
+<link rel="stylesheet" href="/static/css/playground-layout.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" aria-current="page" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="page-head">
+    <div class="container">
+      <h1 data-i18n="pg.title">Playground</h1>
+      <p class="section-lead" data-i18n="pg.lead">Fly a preset, pause, warp time, edit parameters and switch between 1D, 2D and 3D views without losing state.</p>
+    </div>
+  </div>
+  <div class="container pg-main">
+    <div id="pgNotice" role="status" hidden></div>
+    <div class="pg-toolbar" role="group" data-i18n-aria="pg.controls">
+      <div class="field-cell">
+        <label for="presetSelect" data-i18n="pg.preset">Preset</label>
+        <div class="toolbar-group">
+          <select id="presetSelect" class="select"></select>
+          <button type="button" class="btn btn-secondary" id="customPresetBtn" data-i18n="presets.custom">Custom presets</button>
+        </div>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" id="playPauseBtn">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-play"></use></svg>
+          <span>Play</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="stageBtn">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-sep"></use></svg>
+          <span data-i18n="pg.stage">Stage</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-reset"></use></svg>
+          <span data-i18n="pg.reset">Reset</span>
+        </button>
+      </div>
+      <div class="field-cell">
+        <span class="field-label" data-i18n="pg.warp">Time warp</span>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary" id="warpDownBtn" data-i18n-aria="pg.warp.down">-</button>
+          <output id="warpValue" class="pg-warp-value tnum">1x</output>
+          <button type="button" class="btn btn-secondary" id="warpUpBtn" data-i18n-aria="pg.warp.up">+</button>
+        </div>
+      </div>
+      <div class="field-cell">
+        <span class="field-label" data-i18n="pg.mode">Mode</span>
+        <div class="rs-seg" role="group" data-i18n-aria="settings.device">
+          <button type="button" id="modeBtn1d" data-mode="1d" aria-pressed="false" data-i18n="mode.1d">1D</button>
+          <button type="button" id="modeBtn2d" data-mode="2d" aria-pressed="false" data-i18n="mode.2d">2D</button>
+          <button type="button" id="modeBtn3d" data-mode="3d" aria-pressed="false" data-i18n="mode.3d">3D</button>
+        </div>
+      </div>
+      <div class="field-cell">
+        <label for="cameraSelect" data-i18n="pg.camera">Camera</label>
+        <select id="cameraSelect" class="select"></select>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <button type="button" class="btn btn-secondary" id="mcOpenBtn">
+        <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-montecarlo"></use></svg>
+        <span data-i18n="pg.montecarlo">Monte Carlo</span>
+      </button>
+    </div>
+    <div class="pg-status">
+      <p id="pgStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div id="viewportContainer" class="rs-viewport" tabindex="0" data-i18n-aria="r.mode"></div>
+    <section id="pgWorkspace" class="pg-workspace" aria-label="Lower panels" data-i18n-aria="pg.workspace">
+      <div id="playgroundWorkspaceTabs" class="pg-tabs" role="tablist">
+        <button type="button" class="pg-tab" role="tab" id="pgTabTelemetry" data-pg-tab="telemetry" aria-controls="pgPanelTelemetry" aria-selected="true" data-i18n="pg.tab.telemetry">Telemetry</button>
+        <button type="button" class="pg-tab" role="tab" id="pgTabMc" data-pg-tab="mc" aria-controls="pgPanelMc" aria-selected="false" tabindex="-1" data-i18n="pg.tab.montecarlo">Monte Carlo</button>
+        <button type="button" class="pg-tab" role="tab" id="pgTabEquations" data-pg-tab="equations" aria-controls="pgPanelEquations" aria-selected="false" tabindex="-1" data-i18n="pg.tab.equations">Equations</button>
+      </div>
+      <div id="pgPanelTelemetry" class="pg-tab-panel" role="tabpanel" aria-labelledby="pgTabTelemetry">
+        <section id="pgTelemetrySummary" class="pg-tel-summary" aria-labelledby="pgTelemetryTitle">
+          <h2 id="pgTelemetryTitle" data-i18n="pg.tel.title">Telemetry summary</h2>
+          <dl id="pgTelemetryList" class="spec-list pg-tel-list"></dl>
+        </section>
+        <section id="telemetryChartsContainer" aria-label="Telemetry charts" data-i18n-aria="charts.title"></section>
+      </div>
+      <div id="pgPanelMc" class="pg-tab-panel" role="tabpanel" aria-labelledby="pgTabMc" hidden>
+        <p class="field-hint" data-i18n="pg.mc.lead">Open the Monte Carlo drawer to run dispersed simulations.</p>
+        <div class="toolbar-group"><button type="button" class="btn btn-secondary" id="pgMcTabBtn" data-i18n="mc.run">Run Monte Carlo</button></div>
+      </div>
+      <div id="pgPanelEquations" class="pg-tab-panel" role="tabpanel" aria-labelledby="pgTabEquations" hidden>
+        <p class="field-hint" data-i18n="pg.eq.lead">Open the equations sheet used by the guides and the quiz.</p>
+        <div class="toolbar-group"><button type="button" class="btn btn-secondary" id="equationsBtn" data-i18n="equations.open">Equations sheet</button></div>
+      </div>
+      <section id="paramDeckContainer" class="focus-hide" aria-label="Parameters" data-i18n-aria="pg.parameters"></section>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div class="drawer" id="mcDrawer" hidden>
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="mcTitle" data-i18n="mc.title">Monte Carlo</h2>
+        <p class="modal-sub" data-i18n="mc.intro">Sample dispersed runs with a fixed seed and read the spread.</p>
+      </div>
+      <button type="button" class="icon-btn modal-close" data-modal-close data-i18n-aria="mc.close">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-close"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="mcRuns" data-i18n="mc.runs">Runs</label>
+        <input id="mcRuns" type="number" min="1" max="500" step="1" value="100">
+      </div>
+      <div class="field">
+        <label for="mcSeed" data-i18n="mc.seed">Seed</label>
+        <input id="mcSeed" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="mcMetric" data-i18n="mc.metric">Metric</label>
+        <select id="mcMetric" class="select">
+          <option value="apoapsis" data-i18n="mc.metric.apoapsis">Apoapsis</option>
+          <option value="periapsis" data-i18n="mc.metric.periapsis">Periapsis</option>
+          <option value="max_q" data-i18n="mc.metric.max_q">Max Q</option>
+          <option value="max_mach" data-i18n="mc.metric.max_mach">Max Mach</option>
+          <option value="max_g" data-i18n="mc.metric.max_g">Max g</option>
+          <option value="max_heat" data-i18n="mc.metric.max_heat">Max heat flux</option>
+          <option value="prop_remaining" data-i18n="mc.metric.prop_remaining">Propellant remaining</option>
+          <option value="target_miss" data-i18n="mc.metric.target_miss">Target miss</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary" id="mcRunBtn" data-i18n="mc.run">Run Monte Carlo</button>
+      <div class="mc-progress-row">
+        <progress id="mcProgressBar" max="100" value="0" aria-label="Monte Carlo progress"></progress>
+        <span id="mcProgressText" class="field-hint" role="status" aria-live="polite">0 / 0</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="mcCancelBtn" data-i18n="mc.cancel" disabled>Cancel</button>
+      </div>
+      <p id="mcStatus" class="field-hint" role="status" data-i18n="mc.status.idle">Ready to run.</p>
+      <div class="table-wrap mc-stats-wrap">
+        <table id="mcStatsTable" class="data-table">
+          <caption data-i18n="mc.stats">Statistics</caption>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="mc-canvas-box">
+        <canvas id="mcCanvas" role="img" data-i18n-aria="mc.histogram"></canvas>
+      </div>
+      <canvas id="mcHistogramCanvas" hidden role="img" data-i18n-aria="mc.histogram"></canvas>
+    </div>
+  </div>
+</div>
+<div class="modal" id="tutorialModal" hidden>
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <div class="modal-head">
+      <h2 id="tutorialTitle" data-i18n="tutorial.title">First flight</h2>
+      <button type="button" class="icon-btn modal-close" data-modal-close data-i18n-aria="tutorial.close">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-close"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p data-i18n="tutorial.p1">Pick a preset, or open Custom presets to set all 58 parameters in SI units.</p>
+      <p data-i18n="tutorial.p2">Press Play or Space to launch. Use Stage or B to separate stages, and [ or ] to change time warp.</p>
+      <p data-i18n="tutorial.p3">Switch 1D, 2D and 3D at any time. The simulation keeps its state, paused or running.</p>
+      <p data-i18n="tutorial.p4">Open Monte Carlo to sample runs with dispersion, then read the statistics table and histogram.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" data-modal-close data-i18n="tutorial.close">Close</button>
+    </div>
+  </div>
+</div>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="/static/js/vendor/chart.umd.min.js"></script>
+<script type="module" src="/static/js/shell.js"></script>
+<script type="module" src="/static/js/playground.js"></script>
+</body>
+</html>

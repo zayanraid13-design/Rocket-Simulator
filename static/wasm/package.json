@@ -1,0 +1,15 @@
+{
+  "name": "rocket-sim",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "rocket_sim_bg.wasm",
+    "rocket_sim.js",
+    "rocket_sim.d.ts"
+  ],
+  "main": "rocket_sim.js",
+  "types": "rocket_sim.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

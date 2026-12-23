@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="quiz.pageTitle">Questions: Rocket Simulator</title>
+<meta name="description" content="Procedural rocket physics questions from KS3 to university. Forgiving units, worked derivations and a session streak, all in your browser.">
+<link rel="canonical" href="https://workers.dev/questions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rocket Simulator">
+<meta property="og:title" content="Questions: Rocket Simulator">
+<meta property="og:description" content="Practice rocket physics by curriculum level with worked derivations and unit-aware grading.">
+<meta property="og:url" content="https://workers.dev/questions.html">
+<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Questions: Rocket Simulator">
+<meta name="twitter:description" content="Practice rocket physics by curriculum level with worked derivations and unit-aware grading.">
+<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script type="module" src="/static/js/theme-init.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/palette-modes.css">
+<link rel="stylesheet" href="/static/css/themes.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components-core.css">
+<link rel="stylesheet" href="/static/css/components-forms.css">
+<link rel="stylesheet" href="/static/css/components-overlays.css">
+<link rel="stylesheet" href="/static/css/quiz.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="nav.skip">Skip to main content</a>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-rocket"></use></svg>
+      <span>Rocket Simulator</span>
+    </a>
+    <div class="nav-spacer"></div>
+    <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
+        <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+        <li><a class="nav-link" href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+        <li><a class="nav-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+        <li><a class="nav-link" href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+        <li><a class="nav-link" href="/questions.html" aria-current="page" data-i18n="nav.questions">Questions</a></li>
+        <li><a class="nav-link" href="/index.html#teachers" data-i18n="nav.teachers">Teachers</a></li>
+      </ul>
+    </nav>
+    <div class="topbar-tools">
+      <select class="select lang-select level-select" id="globalLevelSelect" aria-label="Curriculum level" data-i18n-aria="level.label"></select>
+      <select class="select lang-select" id="langSelect" data-i18n-aria="nav.language"></select>
+      <button type="button" class="icon-btn" id="settingsBtn" data-i18n-aria="nav.settings">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-settings"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="quiz.title">Questions</h1>
+      <p class="section-lead" data-i18n="quiz.lead">Practice rocket physics at your level. Type numbers with units, use the symbol palette, and check the worked derivation after each valid answer.</p>
+      <div class="quiz-head-actions">
+        <button type="button" class="btn btn-secondary" id="equationsBtn">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-equations"></use></svg>
+          <span data-i18n="equations.open">Equations sheet</span>
+        </button>
+        <a class="btn btn-ghost" href="/rocketry-guide.html" data-i18n="guide.toRocketry">Rocketry guide</a>
+        <a class="btn btn-ghost" href="/missions.html" data-i18n="guide.toMissions">Graded missions</a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container quiz-stack">
+      <div class="quiz-filters" role="search" aria-label="Question filters">
+        <div class="field quiz-filter">
+          <label for="quizLevelFilter" data-i18n="quiz.level.label">Curriculum level</label>
+          <select id="quizLevelFilter" class="select">
+            <option value="all" data-i18n="quiz.level.all">All levels</option>
+            <option value="ks3" data-i18n="quiz.level.ks3">KS3</option>
+            <option value="gcse-foundation" data-i18n="quiz.level.gcse-foundation">GCSE Foundation</option>
+            <option value="gcse-higher" data-i18n="quiz.level.gcse-higher">GCSE Higher</option>
+            <option value="a-level" data-i18n="quiz.level.a-level">A-Level</option>
+            <option value="university" data-i18n="quiz.level.university">University</option>
+          </select>
+        </div>
+        <div class="field quiz-filter">
+          <label for="quizTopicFilter" data-i18n="quiz.topic.label">Topic</label>
+          <select id="quizTopicFilter" class="select">
+            <option value="all" data-i18n="quiz.topic.all">All topics</option>
+          </select>
+        </div>
+        <div class="field quiz-filter quiz-filter-narrow">
+          <label for="quizDifficultyFilter" data-i18n="quiz.difficulty.label">Difficulty</label>
+          <select id="quizDifficultyFilter" class="select">
+            <option value="1" data-i18n="quiz.difficulty.1">1</option>
+            <option value="2" data-i18n="quiz.difficulty.2">2</option>
+            <option value="3" data-i18n="quiz.difficulty.3">3</option>
+          </select>
+        </div>
+      </div>
+      <div class="quiz-layout">
+        <div class="panel quiz-card" aria-labelledby="quizQuestionTitle">
+          <div class="panel-head">
+            <h2 id="quizQuestionTitle" data-i18n="quiz.question.title">Question</h2>
+            <span class="tag" id="quizKind"></span>
+          </div>
+          <div class="panel-body">
+            <p class="quiz-meta" id="quizMeta"></p>
+            <p class="quiz-prompt" id="quizPrompt"></p>
+            <p class="field-hint quiz-format" id="quizFormat"></p>
+            <fieldset class="quiz-choices" id="quizChoices" hidden>
+              <legend data-i18n="quiz.choices.legend">Choose one</legend>
+            </fieldset>
+            <div class="quiz-answer-row" id="quizAnswerRow">
+              <div class="field">
+                <label for="quizAnswerInput" data-i18n="quiz.answer.label">Your answer</label>
+                <input type="text" class="input" id="quizAnswerInput" inputmode="text" autocomplete="off" spellcheck="false" dir="ltr" data-i18n-placeholder="quiz.answer.placeholder" placeholder="e.g. 3.8 km/s">
+              </div>
+              <div class="quiz-palette" id="quizSymbolPalette" role="group" aria-label="Symbol palette" data-i18n-aria="quiz.palette.label">
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="Δ">Δ</button>
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="Isp">Isp</button>
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="μ">μ</button>
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="π">π</button>
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="√">√</button>
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="×10^">×10^</button>
+                <button type="button" class="btn btn-secondary btn-sm quiz-sym" data-insert="°">°</button>
+              </div>
+            </div>
+            <div class="quiz-actions">
+              <button type="button" class="btn btn-primary" id="quizSubmitBtn" data-i18n="quiz.actions.submit">Submit answer</button>
+              <button type="button" class="btn btn-secondary" id="quizHintBtn" data-i18n="quiz.actions.hint">Show hint</button>
+              <button type="button" class="btn btn-secondary" id="quizNextBtn" disabled data-i18n="quiz.actions.next">Next question</button>
+              <button type="button" class="btn btn-ghost" id="quizResetBtn" data-i18n="quiz.actions.reset">Reset session</button>
+            </div>
+            <p class="quiz-hint" id="quizHint" hidden></p>
+            <p class="quiz-feedback" id="quizFeedback" role="status" aria-live="polite"></p>
+            <section class="quiz-derivation" id="quizDerivation" aria-labelledby="quizDerivationTitle" hidden>
+              <h3 id="quizDerivationTitle" data-i18n="quiz.derive.title">Worked derivation</h3>
+              <ol class="quiz-steps" id="quizDerivationSteps"></ol>
+              <p class="math quiz-final" id="quizDerivationFinal"></p>
+              <p class="quiz-why" id="quizDerivationWhy" hidden></p>
+              <div class="table-wrap">
+                <table class="data-table dys-table">
+                  <caption data-i18n="quiz.derive.title">Worked derivation</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="quiz.derive.colStep">Step</th>
+                      <th scope="col" data-i18n="quiz.derive.colExpr">Working</th>
+                      <th scope="col" data-i18n="quiz.derive.colResult">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody id="quizDerivationDysBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+        <aside class="panel quiz-stats-panel" aria-labelledby="quizStatsTitle">
+          <div class="panel-head"><h2 id="quizStatsTitle" data-i18n="quiz.stats.title">Session</h2></div>
+          <div class="panel-body quiz-stats">
+            <p class="quiz-stat-line" id="quizScore">Score: 0 / 0</p>
+            <p class="quiz-stat-line" id="quizStreak">Streak: 0</p>
+            <p class="quiz-stat-line quiz-stat-minor" id="quizAttempts">Attempts: 0</p>
+            <p class="quiz-stat-line quiz-stat-minor" id="quizAccuracy">Accuracy: 0%</p>
+          </div>
+        </aside>
+      </div>
+      <details class="panel quiz-teachers" id="quizTeachers">
+        <summary class="quiz-teachers-summary" data-i18n="quiz.teachers.title">For teachers: quick filter summary</summary>
+        <div class="panel-body">
+          <p class="field-hint" data-i18n="quiz.teachers.lead">Pick a level to pre-filter the question pool and its topics. Each link opens this page with that level selected.</p>
+          <ul class="quiz-teacher-list" id="quizTeachersList"></ul>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <p class="footer-note" data-i18n="footer.note">Rocket Simulator runs fully in your browser on a Rust physics core compiled to WebAssembly. No account, no server, no telemetry.</p>
+    <ul class="footer-links">
+      <li><a href="/playground.html" data-i18n="nav.playground">Playground</a></li>
+      <li><a href="/missions.html" data-i18n="nav.missions">Missions</a></li>
+      <li><a href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a></li>
+      <li><a href="/orbital-guide.html" data-i18n="nav.orbital">Orbital guide</a></li>
+      <li><a href="/questions.html" data-i18n="nav.questions">Questions</a></li>
+      <li><a href="/download.html" data-i18n="footer.download">Download</a></li>
+      <li><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a></li>
+      <li><a href="/terms.html" data-i18n="footer.terms">Terms</a></li>
+    </ul>
+    <div class="footer-legal">
+      <span data-i18n="footer.legal">Open educational project. Flight values are simulations, not engineering data.</span>
+      <span>&copy; <span id="year">2026</span> Rocket Simulator</span>
+    </div>
+  </div>
+</footer>
+<div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="drawer" id="equationsDrawer" hidden></div>
+<script type="module" src="/static/js/quiz-ui.js"></script>
+<script type="module" src="/static/js/shell.js"></script>
+</body>
+</html>

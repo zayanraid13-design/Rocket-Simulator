@@ -1,0 +1,168 @@
+/* Base elements, typography, scrollbars and data-attribute display modes. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+*::-webkit-scrollbar {
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: var(--r-2);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.85rem);
+}
+
+h2 {
+  font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.mono,
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.math {
+  font-family: var(--font-math);
+  font-style: normal;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Dyslexia mode: wider tracking, taller lines, shorter measure. */
+:root[data-dyslexia="on"] body {
+  font-family: Verdana, Tahoma, "Segoe UI", sans-serif;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+  line-height: 1.8;
+}
+
+:root[data-dyslexia="on"] p,
+:root[data-dyslexia="on"] li {
+  max-width: 60ch;
+}
+
+:root[data-dyslexia="on"] p + p {
+  margin-block-start: var(--s-4);
+}
+
+/* Dyscalculia mode: aligned digits, extra spacing and HTML table fallbacks. */
+:root[data-dyscalculia="on"] .tnum,
+:root[data-dyscalculia="on"] .mono {
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+}
+
+.dys-table {
+  display: none;
+}
+
+:root[data-dyscalculia="on"] .dys-table {
+  display: table;
+}
+
+/* Focus mode hides chrome and keeps the viewport, controls and telemetry. */
+:root[data-view="focus"] .focus-hide {
+  display: none !important;
+}
+
+/* Reduced motion: cut every transition and animation. */
+:root[data-rm="on"] *,
+:root[data-rm="on"] *::before,
+:root[data-rm="on"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* High contrast: outlines stay visible on fields and panels. */
+:root[data-hc="on"] .panel,
+:root[data-hc="on"] .field,
+:root[data-hc="on"] .select {
+  border-color: var(--border-strong);
+}
