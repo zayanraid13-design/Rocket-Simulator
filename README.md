@@ -6,7 +6,7 @@ Rocket Simulator is a 6-DoF rocket and orbital mechanics simulator for the brows
 
 - **Physics core:** Rust crate `rocket-sim` in `rust-engine/`, built for `wasm32` with wasm-bindgen. The browser loads `static/wasm/rocket_sim.js` and `static/wasm/rocket_sim_bg.wasm`.
 - **6-DoF rigid body:** fixed-step RK4 integration with event roots, quaternion attitude state, US76 atmosphere, lookup aerodynamics, point-mass gravity with J2, rocket propulsion, mass properties and guidance.
-- **SIMD batch Monte Carlo:** `run_mc_batch` in `rust-engine/src/mc_batch.rs` runs 120 dispersion trials in one WebAssembly SIMD batch. The recorded 120-run batch time is 13.06 ms. A pre-warmed module worker pool keeps the page responsive, with progress reporting, cancel and a direct-WASM fallback.
+- **SIMD batch Monte Carlo:** `run_mc_batch` in `rust-engine/src/mc_batch.rs` runs 120 dispersion trials in one WebAssembly SIMD batch. On a 12-core AMD64 desktop, a release build of the Rust core completes a single-threaded 120-run batch in 13.78 s (median of five runs, 13,785 ms). A pre-warmed module worker pool splits runs across browser workers and keeps the page responsive, with progress reporting, cancel and a direct-WASM fallback.
 - **5-tier curriculum selector:** KS3, GCSE Foundation, GCSE Higher, A-Level and University tiers filter parameters, presets, guides, equations and missions.
 - **4 GNC missions:** Karman hop, max-Q survival, LEO insertion and booster pinpoint landing. Each mission is graded against live telemetry.
 - **20 languages with RTL:** full locale parity across 20 language tables, including right-to-left layout for Arabic and Urdu.
