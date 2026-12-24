@@ -14,12 +14,10 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()
 def start_server():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
-    server.daemon_threads = True
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server.daemon_threads = True; threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_address[1]}"
 def open_page(browser, base, path, ready=None, timeout=30000):
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
-    ctx.add_init_script(NO_TUTORIAL)
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}); ctx.add_init_script(NO_TUTORIAL)
     page = ctx.new_page(); page.set_default_timeout(8000)
     errs = []
     page.on("pageerror", lambda e: errs.append("pageerror:" + str(e)[:120]))
@@ -214,10 +212,8 @@ def sweep_check(page, label, bad):
     if m["sw"] > m["vw"] + 1 or m["clipped"]:
         bad.append(f"{label}:sw={m['sw']}/{m['vw']}:clip={m['clipped']}")
 def test_visual(browser, base):
-    bad = []
-    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
-    ctx.add_init_script(NO_TUTORIAL)
-    page = ctx.new_page()
+    bad = []; ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    ctx.add_init_script(NO_TUTORIAL); page = ctx.new_page()
     try:
         for width in (320, 768, 1200, 1920):
             page.set_viewport_size({"width": width, "height": 900})
@@ -258,8 +254,7 @@ def test_visual(browser, base):
     finally:
         ctx.close()
 def run_section(name, fn, browser, base):
-    try:
-        fn(browser, base)
+    try: fn(browser, base)
     except Exception as exc:  # noqa: BLE001
         record(False, name + ".gate", str(exc).splitlines()[0][:180])
 def main():
@@ -287,5 +282,4 @@ def main():
     fails = RESULTS.count("FAIL")
     print(f"SUMMARY pass={RESULTS.count('PASS')} fail={fails} blocked=0", flush=True)
     return 1 if fails else 0
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == "__main__": sys.exit(main())

@@ -2,41 +2,15 @@
 import { SLOT } from './renderer-contract.js';
 import { t } from './i18n.js';
 import { bodyAxis } from './render2d-navball.js';
+import { R_E, dot, cross, unit, rangeAlong, prepareDownrange } from './render2d-trajectory-helpers.js';
 
-export const R_E = 6378137;
 const PAD_L = 54;
 const PAD_R = 16;
 const PAD_T = 16;
 const PAD_B = 32;
-const KM_STEPS = [60, 120, 160, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 4000, 5000, 8000, 10000, 15000, 20000, 40000, 80000];
 const EVENT_LABELS = { 1: 'LIFTOFF', 2: 'MAX-Q', 3: 'M1', 4: 'MECO', 5: 'SEP', 6: 'SES', 7: 'SECO', 8: 'APO', 10: 'KARMAN', 11: 'KARMAN', 12: 'TD', 13: 'IMPACT' };
 const MONO = '10px ui-monospace, monospace';
 const MONO_SM = '9px ui-monospace, monospace';
-
-export function resetAxis() {
-  return { maxRange: 0, maxAlt: 0, padDir: null, basis: null, scale: 0 };
-}
-
-function niceKm(valueM, floorKm) {
-  const km = Math.max(valueM / 1000, floorKm);
-  for (const step of KM_STEPS) {
-    if (km <= step) return step * 1000;
-  }
-  return Math.ceil(km / 1000) * 1000 * 1000;
-}
-
-function dot(a, b) {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-
-function cross(a, b) {
-  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-}
-
-function unit(v) {
-  const l = Math.hypot(v[0], v[1], v[2]);
-  return l > 1e-9 ? [v[0] / l, v[1] / l, v[2] / l] : null;
-}
 
 function arrow(ctx, x, y, dx, dy, len, color) {
   const ex = x + dx * len;
@@ -76,24 +50,7 @@ function drawDownrange(ctx, w, h, s) {
   const { frame, trail, events, theme, axis } = s;
   const pw = w - PAD_L - PAD_R;
   const ph = h - PAD_T - PAD_B;
-  const r = [frame[SLOT.rx], frame[SLOT.ry], frame[SLOT.rz]];
-  const rl = Math.hypot(r[0], r[1], r[2]);
-  if (!axis.padDir) axis.padDir = unit(r) || [1, 0, 0];
-  const pad = axis.padDir;
-  const rangeOf = (x, y, z) => {
-    const l = Math.hypot(x, y, z) || 1;
-    const d = Math.max(-1, Math.min(1, (x * pad[0] + y * pad[1] + z * pad[2]) / l));
-    return Math.acos(d) * R_E;
-  };
-  let maxR = rangeOf(r[0], r[1], r[2]);
-  let maxAlt = Math.max(0, rl - R_E);
-  for (const p of trail.points) {
-    const l = Math.hypot(p[0], p[1], p[2]);
-    maxR = Math.max(maxR, rangeOf(p[0], p[1], p[2]));
-    maxAlt = Math.max(maxAlt, l - R_E);
-  }
-  axis.maxRange = niceKm(Math.max(axis.maxRange, maxR * 1.15), 60);
-  axis.maxAlt = niceKm(Math.max(axis.maxAlt, maxAlt * 1.15), 120);
+  const { r, rl, pad, range: currentRange, alt: currentAlt } = prepareDownrange(axis, frame, trail.points);
   const xOf = (rangeM) => PAD_L + (Math.max(0, rangeM) / axis.maxRange) * pw;
   const yOf = (altM) => PAD_T + ph - (Math.max(0, altM) / axis.maxAlt) * ph;
 
@@ -140,7 +97,7 @@ function drawDownrange(ctx, w, h, s) {
     ctx.beginPath();
     for (let i = 0; i < trail.points.length; i += 1) {
       const p = trail.points[i];
-      const x = xOf(rangeOf(p[0], p[1], p[2]));
+      const x = xOf(rangeAlong(pad, p[0], p[1], p[2]));
       const y = yOf(Math.max(0, Math.hypot(p[0], p[1], p[2]) - R_E));
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
@@ -153,7 +110,7 @@ function drawDownrange(ctx, w, h, s) {
     const label = EVENT_LABELS[ev.code];
     if (!label) continue;
     const alt = Math.hypot(ev.x, ev.y, ev.z) - R_E;
-    const range = rangeOf(ev.x, ev.y, ev.z);
+    const range = rangeAlong(pad, ev.x, ev.y, ev.z);
     if (alt < 0 || alt > axis.maxAlt || range > axis.maxRange) continue;
     const x = xOf(range);
     const y = yOf(alt);
@@ -171,7 +128,7 @@ function drawDownrange(ctx, w, h, s) {
   const speed2 = dot(v, v);
   const vH = Math.sqrt(Math.max(0, speed2 - vUp * vUp));
   const angle = speed2 < 1 ? -Math.PI / 2 : -Math.atan2(vUp, vH);
-  drawGlyph(ctx, xOf(Math.min(axis.maxRange, rangeOf(r[0], r[1], r[2]))), yOf(Math.min(axis.maxAlt, Math.max(0, rl - R_E))), angle, theme.accent);
+  drawGlyph(ctx, xOf(Math.min(axis.maxRange, currentRange)), yOf(Math.min(axis.maxAlt, currentAlt)), angle, theme.accent);
   ctx.restore();
 }
 

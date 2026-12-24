@@ -9,11 +9,17 @@ const SI_FACTORS = {
   J: 1,
   s: 1,
   Pa: 1,
+  kPa: 1000,
+  MPa: 1e6,
   'kg*m/s': 1,
   W: 1,
   'kg/s': 1,
   'W/m^2': 1,
   'rad/s': 1,
+  rad: 1,
+  deg: Math.PI / 180,
+  '\u00b0': Math.PI / 180,
+  '%': 0.01,
 };
 
 export function unitLabel(unit) {
@@ -88,10 +94,12 @@ export function derivationFor(question) {
   if (question.kind === 'concept') {
     return {
       titleKey: 'quiz.derive.title',
-      steps: [{ key: question.whyKey, vars: question.whyVars || {} }],
+      steps: [],
       finalKey: 'quiz.derive.answerOption',
       finalVars: { key: question.answerKey },
       correctKey: question.answerKey,
+      whyKey: question.whyKey,
+      whyVars: question.whyVars || {},
     };
   }
   return {

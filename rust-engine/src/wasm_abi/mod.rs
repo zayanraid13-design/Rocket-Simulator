@@ -83,12 +83,12 @@ fn set_error_code(code: i32) {
     let msg = match code {
         -1 => "bad ABI version",
         -2 => "bad params length or pointer",
-        -3 => "param out of bounds",
+        -3 => "value out of bounds",
         -4 => "unknown sid or bad enum or non-integral",
         -5 => "invalid handle",
         -6 => "output buffer too small",
         -7 => "unknown command",
-        -8 => "NaN or Inf input",
+        -8 => "NaN or Inf value",
         -9 => "schema mismatch",
         _ => "error",
     };

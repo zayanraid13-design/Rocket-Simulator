@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rocketry Guide: Rocket Simulator</title>
+<title data-i18n="guide.rk.pageTitle">Rocketry Guide: Rocket Simulator</title>
 <meta name="description" content="Interactive rocket physics derivations: Tsiolkovsky rocket equation, thrust and mass flow, static margin, gravity turn and Max-Q with live parameter sandboxes.">
-<link rel="canonical" href="https://workers.dev/rocketry-guide.html">
+<link rel="canonical" href="https://rocket-simulator.zayanraid13.workers.dev/rocketry-guide.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rocket Simulator">
 <meta property="og:title" content="Rocketry Guide: Rocket Simulator">
 <meta property="og:description" content="Interactive rocket physics derivations with live parameter sandboxes.">
-<meta property="og:url" content="https://workers.dev/rocketry-guide.html">
-<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:url" content="https://rocket-simulator.zayanraid13.workers.dev/rocketry-guide.html">
+<meta property="og:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rocketry Guide: Rocket Simulator">
 <meta name="twitter:description" content="Interactive rocket physics derivations with live parameter sandboxes.">
-<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<meta name="twitter:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <script type="module" src="/static/js/theme-init.js"></script>
 <link rel="stylesheet" href="/static/css/tokens.css">
@@ -43,7 +43,7 @@
     <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
     </button>
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <nav class="primary-nav" id="primaryNav" data-i18n-aria="nav.primary">
       <ul class="nav-list">
         <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
         <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
@@ -84,11 +84,11 @@
       <nav class="guide-toc" aria-labelledby="tocTitle">
         <h2 id="tocTitle" data-i18n="guide.toc">On this page</h2>
         <ol class="guide-toc-list">
-          <li class="spec-row"><a href="#sec-dv">01 Tsiolkovsky rocket equation</a></li>
-          <li class="spec-row"><a href="#sec-thrust">02 Thrust and mass flow</a></li>
-          <li class="spec-row"><a href="#sec-margin">03 Centre of pressure and static margin</a></li>
-          <li class="spec-row"><a href="#sec-gravity">04 Gravity turn</a></li>
-          <li class="spec-row"><a href="#sec-maxq">05 Max-Q</a></li>
+          <li class="spec-row"><a href="#sec-dv"><span aria-hidden="true">01</span> <span data-i18n="guide.rk.s1.title">Tsiolkovsky rocket equation</span></a></li>
+          <li class="spec-row"><a href="#sec-thrust"><span aria-hidden="true">02</span> <span data-i18n="guide.rk.s2.title">Thrust and mass flow</span></a></li>
+          <li class="spec-row"><a href="#sec-margin"><span aria-hidden="true">03</span> <span data-i18n="guide.rk.s3.title">Centre of pressure and static margin</span></a></li>
+          <li class="spec-row"><a href="#sec-gravity"><span aria-hidden="true">04</span> <span data-i18n="guide.rk.s4.title">Gravity turn</span></a></li>
+          <li class="spec-row"><a href="#sec-maxq"><span aria-hidden="true">05</span> <span data-i18n="guide.rk.s5.title">Max-Q</span></a></li>
         </ol>
       </nav>
       <div class="guide-body" id="guideSandboxContainer">
@@ -147,8 +147,8 @@
           </div>
           <figure class="guide-diagram">
             <svg viewBox="0 0 280 150" role="img" aria-labelledby="gtTitle gtDesc">
-              <title id="gtTitle">Velocity vector split by a small pitch kick</title>
-              <desc id="gtDesc">A right triangle with speed v on the hypotenuse, horizontal component v sin delta along the base and vertical component v cos delta on the vertical side.</desc>
+              <title id="gtTitle" data-i18n="guide.rk.fig4.title">Velocity vector split by a small pitch kick</title>
+              <desc id="gtDesc" data-i18n="guide.rk.fig4.desc">A right triangle with speed v on the hypotenuse, horizontal component v sin delta along the base and vertical component v cos delta on the vertical side.</desc>
               <path d="M30 120 L30 20 L210 120 Z" fill="none" stroke="currentColor" stroke-width="1.5"></path>
               <path d="M30 100 L50 100 L50 120" fill="none" stroke="var(--border-strong)" stroke-width="1"></path>
               <text x="140" y="138" fill="currentColor" font-size="12">v sin δ</text>

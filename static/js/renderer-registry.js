@@ -59,6 +59,10 @@ function mount3D(mod, el, options) {
   };
 }
 
+function stale(options) {
+  return typeof options.isCurrent === 'function' && !options.isCurrent();
+}
+
 export async function mountRenderer(mode, el, sim, options = {}) {
   const loader = LOADERS[mode];
   if (!loader || !el) return fail(options, 'init-failed', mode);
@@ -68,6 +72,8 @@ export async function mountRenderer(mode, el, sim, options = {}) {
   } catch (err) {
     mod = null;
   }
+  // A newer mode request may have landed while the module was loading. Leave its DOM untouched.
+  if (stale(options)) return null;
   if (mod && typeof mod.create3DRenderer === 'function') return mount3D(mod, el, options);
   if (!mod || typeof mod.mount !== 'function') return fail(options, 'init-failed', mode);
   el.replaceChildren();

@@ -31,7 +31,7 @@ Rows from the original plan drift log that bind physics and ABI. R1 to R30 owner
 | R7 | Command 7 and 8 wording | Cmd 7 = `guidance_mode` enum (0..3). Cmd 8 = landing-burn override (0 or 1). | ABI |
 | R8 | Error `-10` vs `sim_step` returning 0 at terminal | `sim_step` returns 0 after terminal. `-10` is reserved and never emitted. | ABI |
 | R9 | Fairing jettison undecided | Fairing and payload stay attached for the whole flight. No jettison event. | Mass model |
-| R10 | Booster landing needs a cold start from stored MECO state | Add export `sim_load_state(handle, ptr, len) -> i32`, additive, no layout change. State is 18 f64: `[t_s, r_I(3), v_I(3), q_wxyz(4), omega_B(3), m_prop_1..4]`. Requires `len = 18`, finite values, valid handle. Clears ring, events and maxima, sets stage 0 and `booster_only` stack (stage 1 only), validates against current params. Frozen seed comes from Falcon 9 preset, seed 0, ascent mode 2, MECO altitude target 70 km +/- 2 km. | ABI, SA1, SA3 |
+| R10 | Booster landing needs a cold start from stored MECO state | Add export `sim_load_state(handle, ptr, len) -> i32`, additive, no layout change. State is 18 f64: `[t_s, r_I(3), v_I(3), q_wxyz(4), omega_B(3), m_prop_1..4]`. Requires `len = 18`, finite values, valid handle, `q` norm >= 1e-9, and `0 <= m_prop_1 <= s1_prop_mass` (`-8` for non-finite or zero `q`, `-3` for propellant out of range). Slots 15..17 are accepted for round-trip compatibility but ignored for the booster-only stack. Clears ring, events and maxima, sets stage 0 and `booster_only` stack (stage 1 only). Frozen seed comes from Falcon 9 preset, seed 0, ascent mode 2, MECO altitude target 70 km +/- 2 km. | ABI, SA1, SA3 |
 | R11 | MC cancel vs synchronous `mc_run` | Keep `mc_run` deterministic: `run_seed = splitmix64(seed ^ (run_index * 0x9E3779B97F4A7C15))`. UI runs chunks of 10 runs with `chunk_seed_c = splitmix64(baseSeed ^ (c * 0x9E3779B97F4A7C15))`; rows shown with index `10c + local`. Deterministic for fixed `(params, baseSeed, runs, chunk size 10)`. Bridge caps direct calls at 500 runs (8000 f64 output). | SA1, SA3 |
 | R12 | Bridge API mismatch (factory vs functions) | Single contract: `initEngine()` returns `Engine`; `engine.create(pairs, seed)` returns `Sim`; `Sim` has `view()`, `snapshot()`, `frameAt()`, `eventsSince()`, `loadState()`. `static/js/params.js` owned by SA1. | [[Engine Bridge Contract]] |
 | R25 | Earth angle and landing metrics | Lock `theta = omega_E * t_s` with `omega_E = 7.2921150e-5 rad/s`, ECI axes equal ECEF at `t = 0` (from ABI state). `r_E = Rz(-theta) r_I`. Grading computes `v_E = Rz(-theta) v_I - omega_E x r_E`; `v_v = v_E . u_up_E`; `v_h = abs(v_E - v_v u_up_E)`; `miss = norm((r_E - r_pad) - ((r_E - r_pad) . u_pad) u_pad)`; `tilt` per R6. No ABI change. SA2 uses the same `theta` formula. | SA1, SA2, SA3 |
@@ -39,7 +39,7 @@ Rows from the original plan drift log that bind physics and ABI. R1 to R30 owner
 
 ## 4. WASM Telemetry ABI v1 (locked)
 
-Build: `wasm-pack build rust-engine/sim-wasm --target web --out-dir ../../static/wasm --release` (output `rocket_sim.js`, `rocket_sim_bg.wasm`; crate `rocket_sim`). Little-endian `f64` only. Non-finite values forbidden in all buffers. `NA = -1e9`. Node tags are [[WASM Telemetry ABI v1]].
+Build: `cd rust-engine && wasm-pack build --target web --out-dir ../static/wasm` (release profile by default; output `rocket_sim.js`, `rocket_sim_bg.wasm`; crate `rocket_sim`). SIMD is enabled by `rust-engine/.cargo/config.toml` (`-C target-feature=+simd128`); `Cargo.toml` sets `opt-level = 3`, LTO, one codegen unit and `panic = "abort"`, and wasm-pack runs `wasm-opt -O4 --enable-simd`. The rebuilt WASM is 196,129 bytes and starts with 1,703,936 bytes of linear memory. Little-endian `f64` only. Non-finite values forbidden in all buffers. `NA = -1e9`. Node tags are [[WASM Telemetry ABI v1]].
 
 ### 4.1 Exports
 
@@ -47,11 +47,11 @@ Build: `wasm-pack build rust-engine/sim-wasm --target web --out-dir ../../static
 |---|---|---|
 | `abi_version` | `() -> u32` | returns 1 |
 | `schema_version` | `() -> u32` | returns 1 |
-| `ring_offset` | `() -> u32` | byte offset, 64-byte aligned, runtime value 1090944 (ring spans 1090944..1615232) |
+| `ring_offset` | `() -> u32` | byte offset, 64-byte aligned, runtime value 1091328 (ring spans 1091328..1615616) |
 | `ring_stride` | `() -> u32` | 64 f64 slots |
 | `ring_capacity` | `() -> u32` | 1024 frames, power of two |
 | `ring_head` | `(handle: u32) -> u32` | monotonic frames written for handle; newest index `(head - 1) & 1023` |
-| `events_offset` | `() -> u32` | byte offset, 64-byte aligned, runtime value 1615232 (ring_offset + 1024 * 64 * 8) |
+| `events_offset` | `() -> u32` | byte offset, 64-byte aligned, runtime value 1615616 (ring_offset + 1024 * 64 * 8) |
 | `events_stride` | `() -> u32` | 8 f64 slots |
 | `events_capacity` | `() -> u32` | 256 |
 | `events_head` | `(handle: u32) -> u32` | monotonic events written |
@@ -69,11 +69,11 @@ Build: `wasm-pack build rust-engine/sim-wasm --target web --out-dir ../../static
 | `last_error_offset` | `() -> u32` | UTF-8 message byte offset |
 | `last_error_len` | `() -> u32` | length; valid until next export call |
 
-- Params binary: pairs `[sid: f64, value: f64] * N`, `params_len = 2N`. Missing sid uses schema default. Duplicate sid: last wins. Unknown or non-integral sid, bad enum, non-integral int: `-4`. Out of bounds: `-3`. Non-finite: `-8`. Odd length or out-of-memory-range pointer: `-2`. Bad ABI: `-1`. Bad handle: `-5`. Output too small: `-6`. Unknown command: `-7`. Schema mismatch: `-9`. `-10` reserved and never emitted.
-- Errors: `0` OK, `-1` bad ABI version, `-2` bad params length or pointer, `-3` param out of bounds, `-4` unknown sid or bad enum or non-integral, `-5` invalid handle, `-6` output buffer too small, `-7` unknown command, `-8` NaN or Inf input, `-9` schema version mismatch, `-10` reserved.
+- Params binary: pairs `[sid: f64, value: f64] * N`, `params_len = 2N`. Missing sid uses schema default. Duplicate sid: last wins. Unknown or non-integral sid, bad enum, non-integral int: `-4`. Out of bounds: `-3`. Non-finite: `-8`. Odd length or out-of-memory-range pointer: `-2`. Bad ABI: `-1`. Bad handle: `-5`. Output too small: `-6`. Unknown command: `-7`. Schema mismatch: `-9`. `-10` reserved and never emitted. Out-of-range state propellant or an exhausted restart budget also returns `-3`.
+- Errors: `0` OK, `-1` bad ABI version, `-2` bad params length or pointer, `-3` value or parameter out of bounds, `-4` unknown sid or bad enum or non-integral, `-5` invalid handle, `-6` output buffer too small, `-7` unknown command, `-8` NaN or Inf value, `-9` schema version mismatch, `-10` reserved.
 - Commands: `1` set throttle `[0,1]`, `2` stage separate, `3` ignite active stage, `4` engine cutoff, `5` gimbal pitch rad, `6` gimbal yaw rad, `7` guidance mode enum 0..3, `8` landing-burn override 0 or 1. Values out of range return `-3`.
-- `sim_load_state` state vector (18 f64, indices): 0 `t_s`, 1..3 `r_I` m, 4..6 `v_I` m/s, 7..10 `q_wxyz`, 11..13 `omega_B` rad/s, 14..17 `m_prop_1..4` kg. `len != 18` returns `-2`. Booster-only stack: stage 1 dry + loaded propellant, no payload, fairing or upper stages; `x_cp = clamp(cp_offset, 0.05, s1.length)`.
-- Runtime: 4 handle slots in `thread_local!`, scratch sim for MC, 512-byte error buffer. Ring and events are module-global; whichever handle steps writes frames into the shared ring; heads are per handle. `mc_run` never writes ring or events. `sim-core` has no `unsafe`; only `sim-wasm/src/mem.rs` has `unsafe` for pointer and allocator access. Panics abort with `panic = "abort"` and never unwind across FFI. `wasm-pack` profile: `opt-level = 3`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true`, followed by `wasm-opt -O3`. Size gate: 450 KB hard, 350 KB target.
+- `sim_load_state` state vector (18 f64, indices): 0 `t_s`, 1..3 `r_I` m, 4..6 `v_I` m/s, 7..10 `q_wxyz`, 11..13 `omega_B` rad/s, 14..17 `m_prop_1..4` kg. `len != 18` returns `-2`. Booster-only stack: stage 1 dry + loaded propellant, no payload, fairing or upper stages; `x_cp = clamp(cp_offset, 0.05, s1.length)`. `m_prop_1` must be in `[0, s1_prop_mass]` (else `-3`); slots 15..17 are ignored and stored as zero for the booster-only stack.
+- Runtime: 4 handle slots in `thread_local!`, scratch sim for MC, 512-byte error buffer. Ring and events are module-global; whichever handle steps writes frames into the shared ring; heads are per handle. `mc_run` never writes ring or events. Physics and model modules have no `unsafe`; only `rust-engine/src/wasm_abi/` has `unsafe` for checked linear-memory slices, static ring and event buffers, and allocator access. Panics abort with `panic = "abort"` and never unwind across FFI. `wasm-pack` profile: `opt-level = 3`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, followed by `wasm-opt -O4 --enable-simd` (no `strip` key). Size gate: 450 KB hard, 350 KB target.
 
 ### 4.2 Telemetry frame layout (64 x f64 = 512 bytes, slot byte offset = slot x 8, slot index = `((seq & 1023) * 64) + slot`)
 
@@ -171,7 +171,7 @@ Event ring (8 x f64, 64 bytes, capacity 256, index `((seq - 1) & 255) * 8`): 0 `
 
 MC output rows (16 f64 per run at `out_ptr`): 0 `run_index`, 1 `terminal_flags`, 2 `t_end_s`, 3 `apoapsis_alt_m`, 4 `periapsis_alt_m`, 5 `max_q_Pa`, 6 `max_mach`, 7 `max_g` (max abs(`accel_I`)/g0, R26), 8 `max_heat_W_m2`, 9 `prop_remaining_kg`, 10 `target_miss_m` (NA if no landing mode), 11 `impact_v_m_s` (NA if no impact), 12 `ecc`, 13 `inclination_rad`, 14 `max_abs_alpha_rad` (below 50 km), 15 `reserved_zero` (0).
 
-Determinism: `run_seed = splitmix64(seed ^ (run_index * 0x9E3779B97F4A7C15))`, `seed = (seed_hi << 32) | seed_lo`. SplitMix64: `z += 0x9E3779B97F4A7C15; x = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; x = (x ^ (x >> 27)) * 0x94D049BB133111EB; return x ^ (x >> 31)`. Vectors: state 0 first four outputs `0xE220A8397B1DCDAF`, `0xA706DD2F4D197E6F`, `0x238275BC38FCBE91`, `0x2130748AAAC80268`; `splitmix64(1) = 0x910A2DEC89025CC1`. Uniform `u = (next() >> 11) * 2^-53`. Normal `z = sqrt(-2 ln u1) * cos(2 pi u2)`, reject `abs(z) > 3`. Every MC run uses its dispersed draw, including run 0. Identical params and seed give byte-identical ring, events and rows.
+Determinism: `run_seed = splitmix64(seed ^ (run_index * 0x9E3779B97F4A7C15))`, `seed = (seed_hi << 32) | seed_lo`. SplitMix64: `z += 0x9E3779B97F4A7C15; x = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; x = (x ^ (x >> 27)) * 0x94D049BB133111EB; return x ^ (x >> 31)`. Vectors: state 0 first four outputs `0xE220A8397B1DCDAF`, `0x6E789E6AA1B965F4`, `0x06C45D188009454F`, `0xF88BB8A8724C81EC`; `splitmix64(1) = 0x910A2DEC89025CC1`. Uniform `u = (next() >> 11) * 2^-53`. Normal `z = sqrt(-2 ln u1) * cos(2 pi u2)`, reject `abs(z) > 3`. Every MC run uses its dispersed draw, including run 0. Identical params and seed give byte-identical ring, events and rows.
 
 ## 6.1 Engine Bridge Contract ([[Engine Bridge Contract]])
 
@@ -202,7 +202,7 @@ Source: original plan section 6.1; kept in this note.
 ### 7.2 Propulsion, aero, environment
 
 - Propulsion closure: `ve = isp_vac * g0`, `mdot_full = thrust_vac / ve`, exit pressure `Pe = 0`; at throttle lambda `F = max(0, lambda * thrust_vac - Patm * exit_area)`, `mdot = lambda * mdot_full`. No double counting of exit pressure. Throttle first-order lag with internal `tau_throttle = 0.25 s`, clamped `[0, 1]`.
-- Ignition and cutoff: command 3 lights the active stage if `m_prop > 0`, `thrust_vac > 0` and `F > 0` at current ambient pressure (else `-3`). Command 4 latches cutoff. Restart budget: stage 1 may relight up to `s1.restarts` times; stages 2 and 3 ignite once. In guidance mode 2 with `s1.restarts > 0`, stage 1 MECO fires at `m_prop_1 = 0.06 * s1.prop_mass` (24,660 kg for Falcon 9) to keep reserve for landing; otherwise at depletion or guidance cutoff.
+- Ignition and cutoff: command 3 lights the active stage if `m_prop > 0`, `thrust_vac > 0` and `F > 0` at current ambient pressure (else `-3`). Command 4 latches cutoff. Restart budget: stage 1 may relight up to `s1.restarts` times; stages 2 and 3 ignite once. Exceeding the restart budget returns `-3`. In guidance mode 2 with `s1.restarts > 0`, stage 1 MECO fires at `m_prop_1 = 0.06 * s1.prop_mass` (24,660 kg for Falcon 9) to keep reserve for landing; if a burn starts at or below the threshold, MECO fires immediately. Otherwise MECO fires at depletion or guidance cutoff.
 - TVC: gimbal commands (pitch about body +Y, yaw about body +Z), rate limited by `gimbal_rate`, first-order lag `gimbal_tau`, clipped to `gimbal_limit`. `F_T,B = F * normalize(R_y(delta_p) R_z(delta_y) e_x)`. `tau_TVC = (-x_com e_x) x F_T,B`. `TVC_SATURATED` set when command clipped and error `> 0.02 rad`.
 - RCS: first-order torque with `rcs_tau`, per-axis clip `rcs_torque`; roll authority primary; pitch and yaw when engine off or as supplement when lit.
 - Air-relative velocity `v_air_I = v_I - omega_E x r_I - Rz(theta) W_E`; `q = 0.5 rho abs(v_air)^2`; body components `(u, v, w)`; `alpha = atan2(w, u)`; `beta = asin(clamp(v/abs(v_air), -1, 1))`.

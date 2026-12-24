@@ -181,9 +181,6 @@
 }
 
 @media (max-width: 360px) {
-  .modal { padding: var(--s-2); }
-  .modal-card { max-block-size: calc(100vh - 16px); }
-  .modal-head, .modal-body, .modal-foot { padding: var(--s-3); }
   .settings-lang-list { grid-template-columns: minmax(0, 1fr); }
   .shortcut-row dd { text-align: start; }
 }

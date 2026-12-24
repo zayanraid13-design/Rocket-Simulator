@@ -37,7 +37,7 @@ try {
   const enMod = await import(new URL('./static/js/locales/en.js', base));
   const en = enMod.default || {};
   const enKeys = Object.keys(en);
-  if (enKeys.length !== 1228) add('en', 'key-count ' + enKeys.length);
+  if (enKeys.length !== 1287) add('en', 'key-count ' + enKeys.length);
   for (const k of enKeys) {
     if (typeof en[k] !== 'string' || !en[k].trim()) add('en', 'empty ' + k);
     if (typeof en[k] === 'string' && banned.test(en[k])) add('en', 'banned ' + k);

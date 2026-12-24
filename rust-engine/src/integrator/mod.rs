@@ -27,6 +27,7 @@ mod guidance;
 mod guidance_landing;
 mod guidance_orbit;
 mod helpers;
+mod ignition;
 mod landing;
 mod lifecycle;
 mod step;
@@ -51,6 +52,10 @@ pub struct Sim {
     pub stage_index: usize,
     pub engine_on: bool,
     pub cutoff_latched: bool,
+    /// Per-stage ignition counters for the restart budget (R-04).
+    pub(crate) ignitions: [u32; 3],
+    /// True after internal non-finite integration latches a crash (R-03).
+    pub(crate) non_finite_latched: bool,
     /// True after `from_state` (booster-only stack). Recommendation R10.
     pub booster_only: bool,
     /// R7 cmd 8 override: -1 = automatic, 0 = off, 1 = force burn.

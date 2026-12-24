@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orbital Guide: Rocket Simulator</title>
+<title data-i18n="guide.ob.pageTitle">Orbital Guide: Rocket Simulator</title>
 <meta name="description" content="Interactive orbital mechanics derivations: quaternions, Keplerian elements, vis-viva and the Hohmann transfer with live parameter sandboxes.">
-<link rel="canonical" href="https://workers.dev/orbital-guide.html">
+<link rel="canonical" href="https://rocket-simulator.zayanraid13.workers.dev/orbital-guide.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rocket Simulator">
 <meta property="og:title" content="Orbital Guide: Rocket Simulator">
 <meta property="og:description" content="Interactive orbital mechanics derivations with live parameter sandboxes.">
-<meta property="og:url" content="https://workers.dev/orbital-guide.html">
-<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:url" content="https://rocket-simulator.zayanraid13.workers.dev/orbital-guide.html">
+<meta property="og:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Orbital Guide: Rocket Simulator">
 <meta name="twitter:description" content="Interactive orbital mechanics derivations with live parameter sandboxes.">
-<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<meta name="twitter:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <script type="module" src="/static/js/theme-init.js"></script>
 <link rel="stylesheet" href="/static/css/tokens.css">
@@ -43,7 +43,7 @@
     <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
     </button>
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <nav class="primary-nav" id="primaryNav" data-i18n-aria="nav.primary">
       <ul class="nav-list">
         <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
         <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
@@ -84,10 +84,10 @@
       <nav class="guide-toc" aria-labelledby="tocTitle">
         <h2 id="tocTitle" data-i18n="guide.toc">On this page</h2>
         <ol class="guide-toc-list">
-          <li class="spec-row"><a href="#sec-quat">01 Quaternions</a></li>
-          <li class="spec-row"><a href="#sec-elements">02 Keplerian elements</a></li>
-          <li class="spec-row"><a href="#sec-visviva">03 Vis-viva</a></li>
-          <li class="spec-row"><a href="#sec-hohmann">04 Hohmann transfer</a></li>
+          <li class="spec-row"><a href="#sec-quat"><span aria-hidden="true">01</span> <span data-i18n="guide.ob.s1.title">Quaternions</span></a></li>
+          <li class="spec-row"><a href="#sec-elements"><span aria-hidden="true">02</span> <span data-i18n="guide.ob.s2.title">Keplerian elements</span></a></li>
+          <li class="spec-row"><a href="#sec-visviva"><span aria-hidden="true">03</span> <span data-i18n="guide.ob.s3.title">Vis-viva</span></a></li>
+          <li class="spec-row"><a href="#sec-hohmann"><span aria-hidden="true">04</span> <span data-i18n="guide.ob.s4.title">Hohmann transfer</span></a></li>
         </ol>
       </nav>
       <div class="guide-body" id="guideSandboxContainer">
@@ -154,8 +154,8 @@
           </div>
           <figure class="guide-diagram">
             <svg viewBox="0 0 300 180" role="img" aria-labelledby="hmTitle hmDesc">
-              <title id="hmTitle">Hohmann transfer between two circular orbits</title>
-              <desc id="hmDesc">Two concentric circles around a centre point joined by a half ellipse that touches the inner circle on the right and the outer circle on the left.</desc>
+              <title id="hmTitle" data-i18n="guide.ob.fig4.title">Hohmann transfer between two circular orbits</title>
+              <desc id="hmDesc" data-i18n="guide.ob.fig4.desc">Two concentric circles around a centre point joined by a half ellipse that touches the inner circle on the right and the outer circle on the left.</desc>
               <circle cx="150" cy="90" r="24" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
               <circle cx="150" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"></circle>
               <path d="M174 90 A 47 34 0 0 0 80 90" fill="none" stroke="var(--accent)" stroke-width="1.5"></path>

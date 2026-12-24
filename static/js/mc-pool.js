@@ -1,10 +1,6 @@
 // Pre-warmed Monte Carlo worker pool with transferable results and main-thread fallback.
-const CHUNK = 5;
-const MAX_RUNS = 500;
-const MC_COLS = 16;
+const CHUNK = 5, MAX_RUNS = 500, MC_COLS = 16, READY_TIMEOUT_MS = 4000;
 const MASK64 = (1n << 64n) - 1n;
-const READY_TIMEOUT_MS = 4000;
-
 let directEngine = null;
 
 function seedParts(seed) {
@@ -14,8 +10,7 @@ function seedParts(seed) {
 
 function f64View(rt, byteOffset, length) {
   const buf = rt.memory.buffer;
-  if (!buf || byteOffset < 0 || byteOffset + length * 8 > buf.byteLength) return null;
-  return new Float64Array(buf, byteOffset, length);
+  return !buf || byteOffset < 0 || byteOffset + length * 8 > buf.byteLength ? null : new Float64Array(buf, byteOffset, length);
 }
 
 export function poolSize() {
@@ -40,13 +35,8 @@ export async function runDirect(opts) {
   const metricId = Number.isInteger(opts.metricId) && opts.metricId >= 0 && opts.metricId < MC_COLS ? opts.metricId : 3;
   const pairs = Array.isArray(opts.pairs) ? opts.pairs.map(Number) : [];
   const { mod, rt } = await loadDirectEngine();
-  const plen = pairs.length;
-  const palloc = plen || 2;
-  const outCap = CHUNK;
-  const raw = new Float64Array(total);
-  let pptr = 0;
-  let outPtr = 0;
-  let done = 0;
+  const plen = pairs.length, palloc = plen || 2, outCap = CHUNK, raw = new Float64Array(total);
+  let pptr = 0, outPtr = 0, done = 0;
   try {
     pptr = mod.alloc_f64(palloc);
     if (!pptr) throw new Error('alloc_f64 params failed');
@@ -61,8 +51,7 @@ export async function runDirect(opts) {
     for (let start = 0; start < total; start += CHUNK) {
       if (opts.isCanceled && opts.isCanceled()) return { values: raw, canceled: true, direct: true };
       const len = Math.min(CHUNK, total - start);
-      const count = mod.mc_batch_run(pptr, plen, len, hi, lo, start >>> 0, metricId, outPtr, len);
-      if (count !== len) throw new Error('mc_batch_run failed');
+      if (mod.mc_batch_run(pptr, plen, len, hi, lo, start >>> 0, metricId, outPtr, len) !== len) throw new Error('mc_batch_run failed');
       const view = f64View(rt, outPtr, len);
       if (!view) throw new Error('bad output view');
       raw.set(view, start);
@@ -84,29 +73,22 @@ function aggregate(current) {
 }
 
 export function createPool(count = poolSize()) {
-  const slots = [];
-  let job = null;
-  let nextId = 1;
-  let destroyed = false;
-  let boosted = false;
+  let slots = [], job = null, nextId = 1, destroyed = false, boosted = false, target = count;
 
-  function settleSlot(slot) {
+  function settleReady(slot) {
     if (!slot.markReady) return;
     const mark = slot.markReady;
     slot.markReady = null;
+    if (slot.timer) { clearTimeout(slot.timer); slot.timer = null; }
     mark();
   }
 
   function handle(slot, msg) {
-    if (destroyed) return;
-    if (msg.type === 'ready') {
-      slot.ready = true;
-      settleSlot(slot);
-      return;
-    }
+    if (destroyed || slot.dead) return;
+    if (msg.type === 'ready') { slot.ready = true; settleReady(slot); return; }
     if (msg.type === 'fatal') {
       slot.failed = true;
-      settleSlot(slot);
+      settleReady(slot);
       if (job && slot.task) fail(job, new Error(msg.message || 'worker failed'));
       return;
     }
@@ -118,14 +100,8 @@ export function createPool(count = poolSize()) {
       if (current.opts.onProgress) current.opts.onProgress(aggregate(current), current.total);
       return;
     }
-    if (msg.type === 'error') {
-      fail(current, new Error(msg.message || 'worker error'));
-      return;
-    }
-    if (msg.type === 'canceled') {
-      slot.task = null;
-      return;
-    }
+    if (msg.type === 'error') { fail(current, new Error(msg.message || 'worker error')); return; }
+    if (msg.type === 'canceled') { slot.task = null; return; }
     if (msg.type !== 'done') return;
     slot.task = null;
     task.values = msg.values instanceof Float64Array ? msg.values : new Float64Array(Array.isArray(msg.values) ? msg.values : []);
@@ -141,8 +117,7 @@ export function createPool(count = poolSize()) {
     if (job === current) job = null;
     const out = new Float64Array(current.total);
     for (const task of current.tasks) {
-      if (!task.values) continue;
-      out.set(task.values.subarray(0, Math.min(task.runs, task.values.length)), task.offset);
+      if (task.values) out.set(task.values.subarray(0, Math.min(task.runs, task.values.length)), task.offset);
     }
     current.resolve({ values: out, canceled: false, direct: false });
   }
@@ -156,54 +131,77 @@ export function createPool(count = poolSize()) {
   }
 
   function spawn(index) {
-    const slot = { index, worker: null, ready: false, failed: false, task: null, markReady: null };
+    const slot = { index, worker: null, ready: false, failed: false, task: null, markReady: null, timer: null, dead: false };
     slot.readyPromise = new Promise((resolve) => {
       slot.markReady = resolve;
-      setTimeout(() => {
-        if (!slot.ready) {
-          slot.failed = true;
-          settleSlot(slot);
-        }
+      slot.timer = setTimeout(() => {
+        slot.timer = null;
+        if (slot.dead || slot.ready) return;
+        slot.failed = true;
+        settleReady(slot);
       }, READY_TIMEOUT_MS);
     });
     try {
       const worker = new Worker(new URL('./mc-worker.js', import.meta.url), { type: 'module' });
       slot.worker = worker;
-      worker.onmessage = (event) => handle(slot, event.data || {});
-      worker.onerror = (event) => handle(slot, { type: 'fatal', message: event && event.message ? event.message : '' });
-      worker.onmessageerror = () => handle(slot, { type: 'fatal', message: 'worker message error' });
+      worker.onmessage = (event) => { if (!slot.dead) handle(slot, event.data || {}); };
+      worker.onerror = (event) => { if (!slot.dead) handle(slot, { type: 'fatal', message: event && event.message ? event.message : '' }); };
+      worker.onmessageerror = () => { if (!slot.dead) handle(slot, { type: 'fatal', message: 'worker message error' }); };
     } catch (err) {
       slot.failed = true;
       slot.worker = null;
-      settleSlot(slot);
+      settleReady(slot);
     }
     return slot;
   }
 
-  for (let i = 0; i < count; i += 1) slots.push(spawn(i));
+  function kill(slot) {
+    slot.dead = true;
+    slot.task = null;
+    settleReady(slot);
+    if (!slot.worker) return;
+    slot.worker.onmessage = null;
+    slot.worker.onerror = null;
+    slot.worker.onmessageerror = null;
+    try { slot.worker.terminate(); } catch (err) { /* already gone */ }
+  }
+
+  function launchSlots() {
+    for (let i = 0; i < Math.max(1, target); i += 1) slots.push(spawn(i));
+  }
+
+  function resetSlots() {
+    const old = slots;
+    slots = [];
+    for (const slot of old) kill(slot);
+    launchSlots();
+  }
+
+  launchSlots();
 
   // Idle hardware lanes beyond the pre-warmed pool spin up once when a drawer opens or a run starts.
   function boost() {
     if (boosted || destroyed) return;
     boosted = true;
-    const hc = Number(navigator.hardwareConcurrency) || 4;
-    const target = Math.max(count, Math.min(12, hc));
+    target = Math.max(count, Math.min(12, Number(navigator.hardwareConcurrency) || 4));
     while (slots.length < target) slots.push(spawn(slots.length));
   }
 
-  async function run(opts) {
-    if (destroyed) throw new Error('pool destroyed');
-    const total = Math.floor(Number(opts.total));
-    if (!Number.isInteger(total) || total < 1 || total > MAX_RUNS) throw new Error('invalid runs');
-    boost();
-    await Promise.all(slots.map((s) => s.readyPromise));
-    const live = slots.filter((s) => s.worker && !s.failed);
-    if (!live.length) return runDirect(opts);
-    const id = nextId;
-    nextId += 1;
-    const base = Math.floor(total / live.length);
-    const rem = total % live.length;
-    const tasks = [];
+  async function start(current, mySlots) {
+    await Promise.all(mySlots.map((s) => s.readyPromise));
+    if (current.settled || destroyed) return;
+    const live = mySlots.filter((s) => !s.dead && s.worker && !s.failed);
+    if (!live.length) {
+      const opts = current.opts;
+      const directOpts = { ...opts, isCanceled: () => current.settled || destroyed || (opts.isCanceled && opts.isCanceled()) };
+      try {
+        const outcome = await runDirect(directOpts);
+        if (!current.settled) { current.settled = true; if (job === current) job = null; current.resolve(outcome); }
+      } catch (err) { fail(current, err); }
+      return;
+    }
+    const { total, opts } = current;
+    const base = Math.floor(total / live.length), rem = total % live.length, tasks = [];
     let offset = 0;
     for (let i = 0; i < live.length; i += 1) {
       const runs = base + (i < rem ? 1 : 0);
@@ -212,37 +210,47 @@ export function createPool(count = poolSize()) {
       tasks.push({ slot: live[i], runs, offset, done: 0, values: null, seed });
       offset += runs;
     }
+    current.tasks = tasks;
+    current.remaining = tasks.length;
+    for (const task of tasks) {
+      task.slot.task = task;
+      try {
+        task.slot.worker.postMessage({
+          type: 'run', id: current.id, pairs: opts.pairs || [], runs: task.runs, seed: task.seed,
+          runOffset: task.offset, metricId: opts.metricId, scale: opts.scale,
+          metricKey: opts.metricKey, chunk: CHUNK,
+        });
+      } catch (err) { fail(current, err); return; }
+    }
+  }
+
+  function run(opts) {
+    if (destroyed) return Promise.reject(new Error('pool destroyed'));
+    const total = Math.floor(Number(opts.total));
+    if (!Number.isInteger(total) || total < 1 || total > MAX_RUNS) return Promise.reject(new Error('invalid runs'));
+    if (job) return Promise.reject(new Error('pool busy'));
+    boost();
+    const id = nextId;
+    nextId += 1;
     return new Promise((resolve, reject) => {
-      const current = { id, total, tasks, opts, resolve, reject, remaining: tasks.length, settled: false };
+      const current = { id, total, tasks: [], opts, resolve, reject, remaining: 0, settled: false };
       job = current;
-      for (const task of tasks) {
-        task.slot.task = task;
-        try {
-          task.slot.worker.postMessage({
-            type: 'run', id, pairs: opts.pairs || [], runs: task.runs, seed: task.seed,
-            runOffset: task.offset, metricId: opts.metricId, scale: opts.scale,
-            metricKey: opts.metricKey, chunk: CHUNK,
-          });
-        } catch (err) {
-          fail(current, err);
-          return;
-        }
-      }
+      start(current, slots.slice()).catch((err) => fail(current, err));
     });
   }
 
-  function cancel() {
-    const current = job;
-    if (!current) return;
+  function settleCanceled(current) {
+    if (!current || current.settled) return;
     current.settled = true;
-    job = null;
-    for (const slot of slots) {
-      slot.task = null;
-      if (slot.worker && !slot.failed) {
-        try { slot.worker.postMessage({ type: 'cancel' }); } catch (err) { /* worker closed */ }
-      }
-    }
+    if (job === current) job = null;
     current.resolve({ values: new Float64Array(0), canceled: true, direct: false });
+  }
+
+  // Cancel stops blocked WASM batches at once by terminating and re-warming the pool.
+  function cancel() {
+    if (destroyed || !job) return;
+    settleCanceled(job);
+    resetSlots();
   }
 
   function destroy() {
@@ -250,19 +258,10 @@ export function createPool(count = poolSize()) {
     destroyed = true;
     const current = job;
     job = null;
-    if (current && !current.settled) {
-      current.settled = true;
-      current.resolve({ values: new Float64Array(0), canceled: true, direct: false });
-    }
-    for (const slot of slots) {
-      slot.task = null;
-      if (!slot.worker) continue;
-      slot.worker.onmessage = null;
-      slot.worker.onerror = null;
-      slot.worker.onmessageerror = null;
-      try { slot.worker.terminate(); } catch (err) { /* already gone */ }
-    }
-    slots.length = 0;
+    settleCanceled(current);
+    const old = slots;
+    slots = [];
+    for (const slot of old) kill(slot);
   }
 
   return { run, cancel, destroy, boost };

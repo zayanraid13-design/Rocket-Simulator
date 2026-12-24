@@ -92,7 +92,9 @@ impl Sim {
         if self.engine_on && !self.cutoff_latched && self.stage_index <= 2 {
             let st = self.stage_index;
             let th = self.meco_threshold();
-            if s0.mp[st] > th && s1.mp[st] <= th {
+            if s0.mp[st] <= th {
+                consider(Ev::Meco, 0.0);
+            } else if s1.mp[st] <= th {
                 consider(Ev::Meco, self.refine(x0, dt, Ev::Meco));
             }
         }
@@ -190,7 +192,7 @@ impl Sim {
         let atm = environment::atmosphere(alt);
         let tv = propulsion::stage_thrust_vac(&self.params, st);
         let (f, _) = propulsion::thrust_and_mdot(&self.params, st, 1.0, atm.pressure);
-        if self.state.m_prop[st] > 0.0 && tv > 0.0 && f > 0.0 {
+        if self.state.m_prop[st] > 0.0 && tv > 0.0 && f > 0.0 && self.try_ignite(st) {
             self.engine_on = true;
             self.cutoff_latched = false;
             self.act.throttle_cmd = 1.0;

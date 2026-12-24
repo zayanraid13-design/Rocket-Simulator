@@ -1,7 +1,8 @@
 // 2D renderer: canvas trajectory views (downrange, plane), HUD, navball inset, legend and telemetry table.
 import { SLOT, FLAG, flagOn, fmt, fmtTime, liveRegion, readTheme } from './renderer-contract.js';
 import { t, applyI18n } from './i18n.js';
-import { drawTrajectory, resetAxis } from './render2d-trajectory.js';
+import { drawTrajectory } from './render2d-trajectory.js';
+import { resetAxis } from './render2d-trajectory-helpers.js';
 import { drawNavball, attitudeAngles } from './render2d-navball.js';
 
 const G0 = 9.80665;
@@ -11,9 +12,13 @@ const TABLE_ROWS = [
   ['pitch', 'r.pitch'], ['roll', 'r.roll'], ['thrust', 'r.thrust'], ['drag', 'r.drag'],
 ];
 
-function values(f) {
+function verticalSpeed(f) {
   const rl = Math.hypot(f[SLOT.rx], f[SLOT.ry], f[SLOT.rz]) || 1;
-  const vs = (f[SLOT.rx] * f[SLOT.vx] + f[SLOT.ry] * f[SLOT.vy] + f[SLOT.rz] * f[SLOT.vz]) / rl;
+  return (f[SLOT.rx] * f[SLOT.vx] + f[SLOT.ry] * f[SLOT.vy] + f[SLOT.rz] * f[SLOT.vz]) / rl;
+}
+
+function values(f) {
+  const vs = verticalSpeed(f);
   const acc = Math.hypot(f[SLOT.ax], f[SLOT.ay], f[SLOT.az]) / G0;
   const ang = attitudeAngles(f);
   const deg = 180 / Math.PI;
@@ -52,10 +57,10 @@ function markup() {
 }
 
 export function mount(el, sim, options = {}) {
-  const live = liveRegion(el);
   el.classList.add('rs-2d');
   el.innerHTML = markup();
   applyI18n(el);
+  const live = liveRegion(el);
   const wrap = el.querySelector('.rs-2d-wrap');
   const canvas = el.querySelector('.rs-canvas-2d');
   const nbCanvas = el.querySelector('[data-navball]');
@@ -83,6 +88,8 @@ export function mount(el, sim, options = {}) {
   let liveT = -1;
   let livePaused = null;
   let liveTerm = false;
+  let liveLastNow = -1;
+  let liveHasData = false;
 
   function draw() {
     if (!ctx || !size.w) return;
@@ -106,9 +113,11 @@ export function mount(el, sim, options = {}) {
     draw();
   }
 
-  function updateHud(f) {
-    const v = values(f);
+  function updateHud(v) {
     for (const [id] of HUD_ROWS) hudNodes[id].textContent = v[id];
+  }
+
+  function updateTable(v) {
     for (const [id] of TABLE_ROWS) cellNodes[id].textContent = v[id];
   }
 
@@ -116,9 +125,24 @@ export function mount(el, sim, options = {}) {
     return `${fmtTime(f[SLOT.t])}. ${t('r.altitude')} ${fmt(f[SLOT.alt] / 1000, 1)} km. ${t('r.mach')} ${fmt(f[SLOT.mach], 2)}.`;
   }
 
+  function resetLive() {
+    liveT = -1;
+    livePaused = null;
+    liveTerm = false;
+    liveLastNow = -1;
+    liveHasData = false;
+  }
+
   function updateLive(f, pausedNow) {
-    if (f[SLOT.seq] <= 0 && f[SLOT.t] <= 0) return;
     const now = f[SLOT.t];
+    const zero = f[SLOT.seq] <= 0 && now <= 0;
+    if (zero) {
+      if (liveHasData || liveTerm || livePaused !== null) resetLive();
+      return;
+    }
+    if (liveHasData && now < liveLastNow - 1e-6) resetLive();
+    liveHasData = true;
+    liveLastNow = now;
     const terminal = flagOn(f, FLAG.LANDED) || flagOn(f, FLAG.CRASHED);
     if (livePaused === null) {
       livePaused = pausedNow;
@@ -126,14 +150,18 @@ export function mount(el, sim, options = {}) {
       live.say(summary(f));
       return;
     }
-    if (pausedNow !== livePaused) {
-      livePaused = pausedNow;
-      live.say(t(pausedNow ? 'r.live.paused' : 'r.live.resumed', { t: fmt(now, 1) }));
-      return;
-    }
     if (terminal && !liveTerm) {
       liveTerm = true;
-      live.say(t(flagOn(f, FLAG.LANDED) ? 'r.live.touchdown' : 'r.live.crash', { t: fmt(now, 1), vv: '0' }));
+      livePaused = pausedNow;
+      liveT = now;
+      const key = flagOn(f, FLAG.LANDED) ? 'r.live.touchdown' : 'r.live.crash';
+      live.say(t(key, { t: fmt(now, 1), vv: fmt(verticalSpeed(f), 2) }));
+      return;
+    }
+    if (pausedNow !== livePaused) {
+      livePaused = pausedNow;
+      liveT = now;
+      live.say(t(pausedNow ? 'r.live.paused' : 'r.live.resumed', { t: fmt(now, 1) }));
       return;
     }
     if (!pausedNow && now - liveT >= 2) {
@@ -150,12 +178,16 @@ export function mount(el, sim, options = {}) {
     draw();
     const now = frame[SLOT.t];
     const force = first || paused !== lastPaused || now < lastT - 1e-6;
-    if (force || now - lastT >= 0.1) {
-      updateHud(frame);
-      lastT = now;
-    }
-    if (force || now - lastTableT >= 0.5) {
-      lastTableT = now;
+    if (force || now - lastT >= 0.1 || now - lastTableT >= 0.5) {
+      const v = values(frame);
+      if (force || now - lastT >= 0.1) {
+        updateHud(v);
+        lastT = now;
+      }
+      if (force || now - lastTableT >= 0.5) {
+        updateTable(v);
+        lastTableT = now;
+      }
     }
     updateLive(frame, paused);
     lastPaused = paused;

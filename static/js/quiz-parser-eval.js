@@ -148,18 +148,18 @@ export function evaluateMath(input) {
       lastKind = 'other';
       return out;
     }
-    return parsePrimary(depth);
+    return parsePower(depth);
   }
 
   function parsePower(depth) {
-    const base = parseUnary(depth);
+    const base = parsePrimary(depth);
     const baseKind = lastKind;
     const beforePow = pos;
     skipWs();
     if (s[pos] === '^') {
       pos += 1;
       skipWs();
-      const exp = parsePower(depth);
+      const exp = parseUnary(depth);
       if (!Number.isFinite(exp) || Math.abs(exp) > 64) bail('range');
       const value = Math.pow(base, exp);
       finite(value);
@@ -180,29 +180,47 @@ export function evaluateMath(input) {
   }
 
   function parseTerm(depth) {
-    let left = parsePower(depth);
+    let left = parseUnary(depth);
     for (let guard = 0; guard < 100; guard += 1) {
       skipWs();
       const ch = s[pos];
       if (ch === '*') {
         pos += 1;
-        const right = parsePower(depth);
+        const right = parseUnary(depth);
         left = finite(left * right);
         countStep();
         lastKind = 'other';
       } else if (ch === '/') {
         pos += 1;
-        const right = parsePower(depth);
+        const right = parseUnary(depth);
         if (Math.abs(right) < 1e-300) bail('range');
         left = finite(left / right);
         countStep();
         lastKind = 'other';
       } else if (startsImplicit()) {
         if (lastKind === 'number' && (isDigit(ch) || ch === '.')) bail('syntax');
-        const right = parsePower(depth);
-        left = finite(left * right);
-        countStep();
-        lastKind = 'other';
+        if (ch === '(') {
+          const save = { pos, lastEnd, lastKind, tokens, steps };
+          try {
+            const right = parsePower(depth);
+            left = finite(left * right);
+            countStep();
+            lastKind = 'other';
+          } catch (err) {
+            if (!err || err.mathCode !== 'syntax') throw err;
+            pos = save.pos;
+            lastEnd = save.lastEnd;
+            lastKind = save.lastKind;
+            tokens = save.tokens;
+            steps = save.steps;
+            break;
+          }
+        } else {
+          const right = parseUnary(depth);
+          left = finite(left * right);
+          countStep();
+          lastKind = 'other';
+        }
       } else {
         break;
       }

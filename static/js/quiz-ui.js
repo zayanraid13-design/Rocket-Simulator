@@ -193,11 +193,11 @@ function boot() {
   renderTeachers();
   renderStats(engine.getStats());
   wire();
-  registerShortcuts('Quiz', [
-    { keys: 'Enter', description: 'Submit the active answer', handler: submitAnswer },
-    { keys: 'n', description: 'Load the next question', handler: () => { const btn = $('quizNextBtn'); if (btn && !btn.disabled) btn.click(); } },
-    { keys: 'Shift+H', description: 'Show or hide the hint', handler: toggleHint },
-    { keys: 'Shift+D', description: 'Show or hide the worked derivation', handler: toggleDerivation },
+  registerShortcuts('shortcuts.group.quiz', [
+    { keys: 'Enter', descriptionKey: 'shortcuts.quiz.submit', handler: submitAnswer },
+    { keys: 'n', descriptionKey: 'shortcuts.quiz.next', handler: () => { const btn = $('quizNextBtn'); if (btn && !btn.disabled) btn.click(); } },
+    { keys: 'Shift+H', descriptionKey: 'shortcuts.quiz.hint', handler: toggleHint },
+    { keys: 'Shift+D', descriptionKey: 'shortcuts.quiz.derivation', handler: toggleDerivation },
   ]);
   loadNext();
 }

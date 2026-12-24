@@ -2,6 +2,7 @@
 const FOCUSABLE = [
   'a[href]',
   'button:not([disabled])',
+  'summary',
   'input:not([disabled]):not([type="hidden"])',
   'select:not([disabled])',
   'textarea:not([disabled])',

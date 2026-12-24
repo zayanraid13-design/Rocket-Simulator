@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local loopback server for Rocket Simulator. Stdlib only."""
-import argparse, os, sys, webbrowser
+import argparse, os, socket, sys, webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -36,25 +36,47 @@ def read_headers(root):
         headers.setdefault(name, value)
     headers["Cache-Control"] = "no-store"
     return headers
+def is_blocked_path(path):
+    raw = path
+    for _ in range(3):
+        decoded = unquote(raw).replace("\\", "/")
+        if decoded == raw:
+            break
+        raw = decoded
+    if "\x00" in raw:
+        return True
+    return any(part.startswith(".") for part in raw.split("/"))
 class Server(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
     daemon_threads = True
+class Server6(Server):
+    address_family = socket.AF_INET6
 class Handler(SimpleHTTPRequestHandler):
     security_headers = {}
     def guess_type(self, path):
         return MIME.get(os.path.splitext(path)[1].lower()) or super().guess_type(path)
     def resolve_path(self):
         raw = unquote(urlsplit(self.path).path)
+        if is_blocked_path(raw):
+            return None
         if raw in ("", "/"):
             return "/index.html"
-        candidate = ROOT / raw.lstrip("/")
+        root = ROOT.resolve()
+        rel = raw.lstrip("/")
+        candidate = (root / rel).resolve()
+        if candidate != root and root not in candidate.parents:
+            return None
         if candidate.is_dir():
             return raw.rstrip("/") + "/index.html"
-        if candidate.suffix == "" and (ROOT / (raw.lstrip("/").rstrip("/") + ".html")).is_file():
+        if candidate.suffix == "" and (root / (rel.rstrip("/") + ".html")).is_file():
             return raw.rstrip("/") + ".html"
         return raw
     def send_head(self):
-        self.path = self.resolve_path()
+        resolved = self.resolve_path()
+        if resolved is None:
+            self.send_error(404)
+            return None
+        self.path = resolved
         return super().send_head()
     def send_error(self, code, message=None, explain=None):
         page = ROOT / "404.html"
@@ -87,19 +109,21 @@ def main(argv=None):
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args(argv)
-    if args.bind not in ("127.0.0.1", "::1"):
-        print("Refusing to bind to a non-loopback address. Use 127.0.0.1.", file=sys.stderr)
+    bind = "127.0.0.1" if args.bind == "localhost" else args.bind
+    if bind not in ("127.0.0.1", "::1"):
+        print("Refusing to bind to a non-loopback address. Use 127.0.0.1 or ::1.", file=sys.stderr)
         return 2
     if not 0 <= args.port <= 65535:
         print("Port must be between 0 and 65535.", file=sys.stderr)
         return 2
     Handler.security_headers = read_headers(ROOT)
+    server_cls = Server6 if ":" in bind else Server
     try:
-        server = Server((args.bind, args.port), partial(Handler, directory=str(ROOT)))
+        server = server_cls((bind, args.port), partial(Handler, directory=str(ROOT)))
     except OSError as exc:
-        print("Could not bind %s:%s: %s" % (args.bind, args.port, exc), file=sys.stderr)
+        print("Could not bind %s:%s: %s" % (bind, args.port, exc), file=sys.stderr)
         return 1
-    host = "[%s]" % args.bind if ":" in args.bind else args.bind
+    host = "[%s]" % bind if ":" in bind else bind
     home = "http://%s:%d/index.html" % (host, server.server_address[1])
     print("Rocket Simulator home: " + home, flush=True)
     print("Keep this window open. Press Ctrl+C to stop the server.", flush=True)

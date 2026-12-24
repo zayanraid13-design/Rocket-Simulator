@@ -94,10 +94,7 @@ export function create3DRenderer() {
   function mount(el, ctx) {
     if (mounted || world) unmount();
     if (!el) throw new Error('3D renderer needs a container');
-    if (!probeWebGL2()) {
-      notifyFallback(ctx, 'init-failed');
-      throw new Error('WebGL2 unavailable');
-    }
+    if (!probeWebGL2()) throw new Error('WebGL2 unavailable');
     const tokens = readTokens(ctx);
     let w = null;
     let v = null;
@@ -113,7 +110,6 @@ export function create3DRenderer() {
       if (w && v) w.scene.remove(v.root);
       if (v) v.dispose();
       if (w) w.dispose();
-      notifyFallback(ctx, 'init-failed');
       throw err;
     }
     container = el;

@@ -55,15 +55,15 @@ export function switchPreset(app, id) {
 }
 
 export function setupPanels(app) {
-  registerShortcuts('Playground', [
-    { keys: 'Space', description: 'Play or pause the flight', handler: () => sendCommand('playpause') },
-    { keys: 'r', description: 'Reset the flight', handler: () => sendCommand('reset') },
-    { keys: 'b', description: 'Separate the active stage', handler: () => sendCommand('stage') },
-    { keys: '[', description: 'Slower time warp', handler: () => sendCommand('warpdown') },
-    { keys: ']', description: 'Faster time warp', handler: () => sendCommand('warpup') },
-    { keys: 'v', description: 'Cycle the 1D, 2D and 3D views', handler: () => sendCommand('cycleview') },
-    { keys: 'Shift+M', description: 'Run Monte Carlo', handler: () => sendCommand('montecarlo') },
-    { keys: 'a', description: 'Show or hide all 58 parameters', handler: () => sendCommand('toggleshowall') },
+  registerShortcuts('shortcuts.group.playground', [
+    { keys: 'Space', descriptionKey: 'shortcuts.pg.playPause', handler: () => sendCommand('playpause') },
+    { keys: 'r', descriptionKey: 'shortcuts.pg.reset', handler: () => sendCommand('reset') },
+    { keys: 'b', descriptionKey: 'shortcuts.pg.stage', handler: () => sendCommand('stage') },
+    { keys: '[', descriptionKey: 'shortcuts.pg.warpDown', handler: () => sendCommand('warpdown') },
+    { keys: ']', descriptionKey: 'shortcuts.pg.warpUp', handler: () => sendCommand('warpup') },
+    { keys: 'v', descriptionKey: 'shortcuts.pg.view', handler: () => sendCommand('cycleview') },
+    { keys: 'Shift+M', descriptionKey: 'shortcuts.pg.montecarlo', handler: () => sendCommand('montecarlo') },
+    { keys: 'a', descriptionKey: 'shortcuts.pg.showAll', handler: () => sendCommand('toggleshowall') },
   ]);
   initEquationsDrawer('#equationsBtn');
   fillPresetSelect(app);

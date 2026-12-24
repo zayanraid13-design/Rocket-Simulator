@@ -1,55 +1,7 @@
 // 1D renderer: SVG altitude tape, tabular readouts, force bars, stage strip and an HTML telemetry table.
 import { SLOT, FLAG, flagOn, fmt, fmtTime, liveRegion } from './renderer-contract.js';
 import { t, applyI18n } from './i18n.js';
-
-const R_E = 6378137;
-const G0 = 9.80665;
-const TAPE_TOP = 18;
-const TAPE_BOT = 464;
-const KM_STEPS = [120, 160, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 5000];
-const READOUTS = [
-  ['time', 'r.time'], ['alt', 'r.altitude'], ['vs', 'r.vspeed'], ['range', 'r.downrange'], ['mach', 'r.mach'], ['q', 'r.q'],
-  ['accel', 'r.accel'], ['heat', 'r.heat'], ['stage', 'r.stage'], ['prop', 'r.prop'], ['thrust', 'r.thrust'], ['drag', 'r.drag'],
-];
-const BARS = [['thrust', 'r.thrust'], ['drag', 'r.drag'], ['lift', 'r.lift'], ['weight', 'r.weight']];
-
-function niceTop(km) {
-  if (!Number.isFinite(km) || km <= 0) return 120;
-  for (const step of KM_STEPS) {
-    if (km <= step) return step;
-  }
-  return Math.ceil(km / 1000) * 1000;
-}
-
-function verticalSpeed(f) {
-  const rl = Math.hypot(f[SLOT.rx], f[SLOT.ry], f[SLOT.rz]) || 1;
-  return (f[SLOT.rx] * f[SLOT.vx] + f[SLOT.ry] * f[SLOT.vy] + f[SLOT.rz] * f[SLOT.vz]) / rl;
-}
-
-function altOf(x, y, z) {
-  return Math.hypot(x, y, z) - R_E;
-}
-
-function valueText(id, f, st) {
-  switch (id) {
-    case 'time': return fmtTime(f[SLOT.t]);
-    case 'alt': return `${fmt(f[SLOT.alt] / 1000, 2)} km`;
-    case 'vs': return `${fmt(verticalSpeed(f), 1)} m/s`;
-    case 'range': return `${fmt(f[SLOT.range] / 1000, 1)} km`;
-    case 'mach': return fmt(f[SLOT.mach], 2);
-    case 'q': return `${fmt(f[SLOT.q] / 1000, 1)} kPa`;
-    case 'accel': return `${fmt(Math.hypot(f[SLOT.ax], f[SLOT.ay], f[SLOT.az]) / G0, 2)} g`;
-    case 'heat': return `${fmt(f[SLOT.heat] / 1000, 1)} kW/m\u00B2`;
-    case 'stage': {
-      const idx = Math.trunc(f[SLOT.stage]);
-      return idx >= 4 ? '-' : t('r.stage.count', { n: idx + 1 });
-    }
-    case 'prop': return `${fmt(st.propPct, 0)}%`;
-    case 'thrust': return `${fmt(f[SLOT.thrust] / 1000, 1)} kN`;
-    case 'drag': return `${fmt(f[SLOT.drag] / 1000, 1)} kN`;
-    default: return '-';
-  }
-}
+import { TAPE_TOP, TAPE_BOT, READOUTS, BARS, niceTop, verticalSpeed, altOf, valueText } from './render1d-helpers.js';
 
 function markup(uid) {
   const readouts = READOUTS.map(([id, key]) =>
@@ -85,10 +37,10 @@ function markup(uid) {
 export function mount(el, sim, options = {}) {
   const uid = 'rs1dTape';
   const stageCount = Math.max(1, Math.min(4, Number(options.stageCount) || 2));
-  const live = liveRegion(el);
   el.classList.add('rs-1d');
   el.innerHTML = markup(uid);
   applyI18n(el);
+  const live = liveRegion(el);
   const tape = el.querySelector('.rs-tape');
   const grid = tape.querySelector('[data-tape="grid"]');
   const atmo = tape.querySelector('[data-tape="atmo"]');
@@ -127,6 +79,8 @@ export function mount(el, sim, options = {}) {
   let liveT = -1;
   let livePaused = null;
   let liveTerm = false;
+  let liveLastNow = -1;
+  let liveHasData = false;
 
   function rebuildGrid() {
     const stepKm = top <= 200 ? 20 : top <= 500 ? 50 : 100;
@@ -226,9 +180,24 @@ export function mount(el, sim, options = {}) {
     return `${fmtTime(f[SLOT.t])}. ${t('r.altitude')} ${fmt(f[SLOT.alt] / 1000, 1)} km. ${t('r.mach')} ${fmt(f[SLOT.mach], 2)}.`;
   }
 
+  function resetLive() {
+    liveT = -1;
+    livePaused = null;
+    liveTerm = false;
+    liveLastNow = -1;
+    liveHasData = false;
+  }
+
   function updateLive(f, pausedNow) {
-    if (f[SLOT.seq] <= 0 && f[SLOT.t] <= 0) return;
     const now = f[SLOT.t];
+    const zero = f[SLOT.seq] <= 0 && now <= 0;
+    if (zero) {
+      if (liveHasData || liveTerm || livePaused !== null) resetLive();
+      return;
+    }
+    if (liveHasData && now < liveLastNow - 1e-6) resetLive();
+    liveHasData = true;
+    liveLastNow = now;
     const terminal = flagOn(f, FLAG.LANDED) || flagOn(f, FLAG.CRASHED);
     if (livePaused === null) {
       livePaused = pausedNow;
@@ -236,14 +205,18 @@ export function mount(el, sim, options = {}) {
       live.say(summary(f));
       return;
     }
-    if (pausedNow !== livePaused) {
-      livePaused = pausedNow;
-      live.say(t(pausedNow ? 'r.live.paused' : 'r.live.resumed', { t: fmt(now, 1) }));
-      return;
-    }
     if (terminal && !liveTerm) {
       liveTerm = true;
-      live.say(t(flagOn(f, FLAG.LANDED) ? 'r.live.touchdown' : 'r.live.crash', { t: fmt(now, 1), vv: fmt(verticalSpeed(f), 2) }));
+      livePaused = pausedNow;
+      liveT = now;
+      const key = flagOn(f, FLAG.LANDED) ? 'r.live.touchdown' : 'r.live.crash';
+      live.say(t(key, { t: fmt(now, 1), vv: fmt(verticalSpeed(f), 2) }));
+      return;
+    }
+    if (pausedNow !== livePaused) {
+      livePaused = pausedNow;
+      liveT = now;
+      live.say(t(pausedNow ? 'r.live.paused' : 'r.live.resumed', { t: fmt(now, 1) }));
       return;
     }
     if (!pausedNow && now - liveT >= 2) {

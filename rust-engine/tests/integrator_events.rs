@@ -1,6 +1,9 @@
 #![allow(clippy::field_reassign_with_default)]
+mod common;
+
 use std::f64::consts::PI;
 
+use common::{analytic_depletion, rk4_exp};
 use rocket_sim::environment::atmosphere;
 use rocket_sim::frames;
 use rocket_sim::integrator::Sim;
@@ -101,18 +104,6 @@ fn terminal_velocity_equilibrium_after_drop() {
     assert!(eq_rel.abs() < 1e-4, "52 m/s equilibrium rel err {eq_rel:e}");
 }
 
-fn rk4_exp(dt: f64, steps: usize) -> f64 {
-    let mut y = 1.0_f64;
-    for _ in 0..steps {
-        let k1 = y;
-        let k2 = y + 0.5 * dt * k1;
-        let k3 = y + 0.5 * dt * k2;
-        let k4 = y + dt * k3;
-        y += dt / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4);
-    }
-    y
-}
-
 #[test]
 fn rk4_order_ratio() {
     let exact = 1.0_f64.exp();
@@ -146,21 +137,6 @@ fn burn_params() -> SimParams {
     p.wind_shear_index = 0.0;
     p.launch_alt = 0.0;
     p
-}
-
-fn analytic_depletion(prop: f64, mdot: f64, tau: f64) -> f64 {
-    let mut lo = 0.0_f64;
-    let mut hi = prop / mdot + tau + 10.0;
-    for _ in 0..200 {
-        let mid = 0.5 * (lo + hi);
-        let burned = mdot * (mid - tau * (1.0 - (-mid / tau).exp()));
-        if burned < prop {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    0.5 * (lo + hi)
 }
 
 #[test]

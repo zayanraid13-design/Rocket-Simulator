@@ -236,6 +236,7 @@ impl Sim {
 
     pub(super) fn handle_non_finite(&mut self) {
         self.state = self.last_good_state.clone();
+        self.non_finite_latched = true;
         self.flags |= FLAG_CRASHED | FLAG_TERMINAL;
         self.engine_on = false;
         self.cutoff_latched = true;

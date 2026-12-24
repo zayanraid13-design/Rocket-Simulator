@@ -1,18 +1,18 @@
 // Central keyboard shortcut registry: global keys, page scopes and the shortcuts modal.
 import { Layers } from './modals.js';
 import { readSetting, writeSetting } from './storage-keys.js';
-import { applyI18n } from './i18n.js';
+import { applyI18n, t } from './i18n.js';
 import { LEVELS, setLevel } from './curriculum.js';
 
 const EDITABLE = 'input, select, textarea, [contenteditable=""], [contenteditable="true"]';
 const CONTROL = 'button, a, summary, [role="button"], [role="tab"]';
 const CHORDS = Object.freeze({ h: '/', p: '/playground.html', m: '/missions.html', q: '/questions.html' });
 const GLOBAL = [
-  ['?', 'Open or close this shortcut list.'], ['Escape', 'Close the top dialog, drawer or menu.'],
-  ['Alt+1..5', 'Switch curriculum level from KS3 to University.'], ['Alt+T', 'Toggle light and dark theme.'],
-  ['Alt+S', 'Open Settings.'], ['Alt+E', 'Open the Equations sheet when available.'],
-  ['g h', 'Go to Home.'], ['g p', 'Go to Playground.'], ['g m', 'Go to Missions.'], ['g q', 'Go to Questions.'],
-].map(([keys, description]) => Object.freeze({ keys, description }));
+  ['?', 'shortcuts.g.list'], ['Escape', 'shortcuts.g.close'],
+  ['Alt+1..5', 'shortcuts.g.level'], ['Alt+T', 'shortcuts.g.theme'],
+  ['Alt+S', 'shortcuts.g.settings'], ['Alt+E', 'shortcuts.g.equations'],
+  ['g h', 'shortcuts.g.home'], ['g p', 'shortcuts.g.playground'], ['g m', 'shortcuts.g.missions'], ['g q', 'shortcuts.g.questions'],
+].map(([keys, descriptionKey]) => Object.freeze({ keys, descriptionKey }));
 const scopes = new Map();
 const parsed = new Map();
 let chord = null;
@@ -38,13 +38,14 @@ function ensureModal() {
   return modal;
 }
 
-function addGroup(list, title, items) {
+function addGroup(list, titleKey, items) {
   const dt = document.createElement('dt');
-  dt.className = 'shortcut-group'; dt.textContent = title; list.appendChild(dt);
+  dt.className = 'shortcut-group'; dt.textContent = t(titleKey); list.appendChild(dt);
   for (const item of items) {
     const dd = document.createElement('dd'); dd.className = 'shortcut-row';
     const kbd = document.createElement('kbd'); kbd.className = 'keycap'; kbd.textContent = item.keys;
-    const label = document.createElement('span'); label.textContent = item.description;
+    const label = document.createElement('span');
+    label.textContent = item.descriptionKey ? t(item.descriptionKey) : (item.description || '');
     dd.append(kbd, label); list.appendChild(dd);
   }
 }
@@ -53,9 +54,9 @@ function renderList() {
   const modal = byId('shortcutsModal');
   const list = modal ? modal.querySelector('#shortcutsList') : null;
   if (!list) return;
-  list.replaceChildren(); addGroup(list, 'Global', GLOBAL);
+  list.replaceChildren(); addGroup(list, 'shortcuts.group.global', GLOBAL);
   for (const [name, items] of scopes.entries()) {
-    if (items.length) addGroup(list, name, items.map((b) => ({ keys: b.keys, description: b.description || '' })));
+    if (items.length) addGroup(list, name, items.map((b) => ({ keys: b.keys, descriptionKey: b.descriptionKey, description: b.description || '' })));
   }
 }
 
@@ -77,7 +78,7 @@ function toggleShortcuts() {
 }
 
 export function registerShortcuts(scopeName, bindings) {
-  const name = String(scopeName || 'Page');
+  const name = String(scopeName || 'shortcuts.group.global');
   const list = Array.isArray(bindings) ? bindings.filter((b) => b && b.keys && typeof b.handler === 'function') : [];
   scopes.set(name, list); renderList();
   return () => { if (scopes.get(name) === list) scopes.delete(name); renderList(); };

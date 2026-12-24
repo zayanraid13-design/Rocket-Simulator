@@ -73,13 +73,11 @@
   border: var(--hairline) solid var(--warning); color: var(--warning); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .rs-live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .rs-empty { display: grid; gap: var(--s-2); place-items: center; padding: var(--s-7) var(--s-4); color: var(--muted); text-align: center; }
-.rs-3d { display: grid; place-items: center; min-block-size: 360px; }
-.rs-canvas-3d { display: block; inline-size: 100%; block-size: 360px; }
 /* 1D HTML table fallback shows only under dyscalculia */
 .rs-1d-table { margin: 0; }
 /* Mode chips and segmented controls */
 .rs-seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: var(--hairline) solid var(--border-strong); border-radius: var(--r-1); background: var(--field); padding: 2px; }
-.rs-seg button { min-block-size: 32px; padding-inline: var(--s-3); border: 0; border-radius: var(--r-1); background: transparent; color: var(--muted); font: inherit; font-family: var(--font-mono);
+.rs-seg button { min-block-size: var(--tap-min); padding-inline: var(--s-3); border: 0; border-radius: var(--r-1); background: transparent; color: var(--muted); font: inherit; font-family: var(--font-mono);
   font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
 .rs-seg button:hover { color: var(--ink); background: var(--surface-2); }
 .rs-seg button.is-active, .rs-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }

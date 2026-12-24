@@ -45,6 +45,7 @@ tabs.forEach((tab) => {
 window.addEventListener('rs:levelchange', (event) => {
   const level = event && event.detail && event.detail.level ? event.detail.level : getLevel();
   syncCards(level);
+  if (tabs.length) selectTeacherTab(level);
 });
 
 syncCards(getLevel());

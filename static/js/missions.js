@@ -119,6 +119,7 @@ function resetMission() {
   setState('idle');
   if (app.el.result) app.el.result.hidden = true;
   resetLive();
+  if (app.live && typeof app.live.reset === 'function') app.live.reset();
   buildCriteriaRows(app.el.bodies, app.mission);
   app.rows = app.mission.criteria.map((c) => Object.assign({}, c, { value: null, state: 'pending' }));
   setStatus('missions.status.idle');
@@ -198,6 +199,14 @@ async function runMission() {
     setStatus(errKey); announce(t(errKey));
     return;
   }
+  if (app.live && runner.isActive()) {
+    const throttle = app.live.throttle();
+    const pitch = app.live.pitch();
+    root.dataset.rsThrottle = String(throttle);
+    root.dataset.rsPitch = String(pitch);
+    if (throttle !== 100) runner.command(1, throttle / 100);
+    if (pitch !== 0) runner.command(5, Math.max(-1, Math.min(1, (pitch * Math.PI) / 180)));
+  }
   if (app.pendingPause && runner.isActive()) {
     const paused = runner.togglePause(); app.pendingPause = false;
     root.dataset.rsPaused = paused ? 'true' : 'false';
@@ -219,16 +228,18 @@ async function boot() {
   resetLive();
   setStatus('missions.status.idle');
   app.live = mountLiveControls(app.el.live, { onThrottle, onPitch, onStage: stageMission });
-  registerShortcuts('Missions', [
-    { keys: 'Space', description: 'Launch or pause the mission', handler: toggleLaunchPause },
-    { keys: 'r', description: 'Reset the mission', handler: () => { const b = $('missionResetBtn'); if (b) b.click(); } },
-    { keys: 's', description: 'Stage the active rocket', handler: () => { const b = $('missionStageBtn'); if (b) b.click(); } },
-    { keys: 'w', description: 'Throttle up 5 percent', handler: () => app.live.adjustThrottle(5) },
-    { keys: 'ArrowUp', description: 'Throttle up 5 percent', handler: () => app.live.adjustThrottle(5) },
-    { keys: 'x', description: 'Throttle down 5 percent', handler: () => app.live.adjustThrottle(-5) },
-    { keys: 'ArrowDown', description: 'Throttle down 5 percent', handler: () => app.live.adjustThrottle(-5) },
-    { keys: 'ArrowLeft', description: 'Pitch down 1 degree', handler: () => app.live.adjustPitch(-1) },
-    { keys: 'ArrowRight', description: 'Pitch up 1 degree', handler: () => app.live.adjustPitch(1) },
+  root.dataset.rsThrottle = '100';
+  root.dataset.rsPitch = '0';
+  registerShortcuts('shortcuts.group.missions', [
+    { keys: 'Space', descriptionKey: 'shortcuts.ms.launchPause', handler: toggleLaunchPause },
+    { keys: 'r', descriptionKey: 'shortcuts.ms.reset', handler: () => { const b = $('missionResetBtn'); if (b) b.click(); } },
+    { keys: 's', descriptionKey: 'shortcuts.ms.stage', handler: () => { const b = $('missionStageBtn'); if (b) b.click(); } },
+    { keys: 'w', descriptionKey: 'shortcuts.ms.throttleUp', handler: () => app.live.adjustThrottle(5) },
+    { keys: 'ArrowUp', descriptionKey: 'shortcuts.ms.throttleUp', handler: () => app.live.adjustThrottle(5) },
+    { keys: 'x', descriptionKey: 'shortcuts.ms.throttleDown', handler: () => app.live.adjustThrottle(-5) },
+    { keys: 'ArrowDown', descriptionKey: 'shortcuts.ms.throttleDown', handler: () => app.live.adjustThrottle(-5) },
+    { keys: 'ArrowLeft', descriptionKey: 'shortcuts.ms.pitchDown', handler: () => app.live.adjustPitch(-1) },
+    { keys: 'ArrowRight', descriptionKey: 'shortcuts.ms.pitchUp', handler: () => app.live.adjustPitch(1) },
   ]);
   if (app.el.cards) app.el.cards.addEventListener('click', (event) => {
     const card = event.target instanceof Element ? event.target.closest('[data-mission-card]') : null;

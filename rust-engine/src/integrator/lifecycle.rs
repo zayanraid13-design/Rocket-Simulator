@@ -18,8 +18,7 @@ impl Sim {
     }
 
     pub(super) fn meco_threshold(&self) -> f64 {
-        if !self.booster_only
-            && self.mode() == MODE_ORBIT
+        if self.mode() == MODE_ORBIT
             && self.stage_index == 0
             && self.params.s1_restarts > 0.5
         {
@@ -45,6 +44,10 @@ impl Sim {
             && stage_index < 3
             && propulsion::stage_prop(&params, stage_index) > 0.0
             && propulsion::stage_thrust_vac(&params, stage_index) > 0.0;
+        let mut ignitions = [0_u32; 3];
+        if auto {
+            ignitions[stage_index] = 1;
+        }
         let act = Actuators {
             throttle_cmd: if auto { 1.0 } else { 0.0 },
             ..Actuators::default()
@@ -60,6 +63,8 @@ impl Sim {
             flags: 0,
             stage_index,
             engine_on: auto,
+            ignitions,
+            non_finite_latched: false,
             cutoff_latched: false,
             booster_only: false,
             landing_burn_override: -1,
@@ -110,8 +115,13 @@ impl Sim {
             return Err(-8);
         }
         let q_raw = Quat::new(y[7], y[8], y[9], y[10]);
-        if q_raw.norm() < 1e-9 {
+        let qn = q_raw.norm();
+        if !qn.is_finite() || qn < 1e-9 {
             return Err(-8);
+        }
+        let prop_max = params.s1_prop_mass;
+        if !prop_max.is_finite() || prop_max < 0.0 || y[14] < 0.0 || y[14] > prop_max {
+            return Err(-3);
         }
         let state = SimState {
             t: y[0],
@@ -119,7 +129,7 @@ impl Sim {
             v_i: Vec3::new(y[4], y[5], y[6]),
             q: q_raw.normalized(),
             omega_b: Vec3::new(y[11], y[12], y[13]),
-            m_prop: [y[14].max(0.0), 0.0, 0.0, 0.0],
+            m_prop: [y[14], 0.0, 0.0, 0.0],
         };
         let mode = {
             let r = params.guidance_mode;
@@ -145,6 +155,8 @@ impl Sim {
             flags: 0,
             stage_index: 0,
             engine_on: false,
+            ignitions: [0_u32; 3],
+            non_finite_latched: false,
             cutoff_latched: false,
             booster_only: true,
             landing_burn_override: -1,

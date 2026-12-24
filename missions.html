@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="missions.pageTitle">Missions: Rocket Simulator</title>
 <meta name="description" content="Four graded flights with fixed pass limits: Karman Hop, Max-Q Survival, LEO Insertion and Booster Pinpoint. Live telemetry grading with the rocket equations sheet.">
-<link rel="canonical" href="https://workers.dev/missions.html">
+<link rel="canonical" href="https://rocket-simulator.zayanraid13.workers.dev/missions.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rocket Simulator">
 <meta property="og:title" content="Missions: Rocket Simulator">
 <meta property="og:description" content="Four graded flights with fixed pass limits and live telemetry grading.">
-<meta property="og:url" content="https://workers.dev/missions.html">
-<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:url" content="https://rocket-simulator.zayanraid13.workers.dev/missions.html">
+<meta property="og:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Missions: Rocket Simulator">
 <meta name="twitter:description" content="Four graded flights with fixed pass limits and live telemetry grading.">
-<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<meta name="twitter:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <script type="module" src="/static/js/theme-init.js"></script>
 <link rel="stylesheet" href="/static/css/tokens.css">
@@ -43,7 +43,7 @@
     <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
     </button>
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <nav class="primary-nav" id="primaryNav" data-i18n-aria="nav.primary">
       <ul class="nav-list">
         <li><a class="nav-link" href="/" data-i18n="nav.home">Home</a></li>
         <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
@@ -126,7 +126,7 @@
       </div>
     </div>
   </section>
-  <section class="section" aria-labelledby="msControlsTitle">
+  <section class="section" aria-label="Mission controls" data-i18n-aria="missions.controls.title">
     <div class="container split-8-4">
       <section id="missionTunePanel" class="panel ms-tune" aria-label="Tune parameters" data-i18n-aria="missions.tune.title"></section>
       <section id="missionLiveControls" class="panel ms-live-controls" aria-label="Live controls" data-i18n-aria="missions.liveControls.title"></section>

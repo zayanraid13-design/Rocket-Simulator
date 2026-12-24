@@ -36,14 +36,14 @@ export function settingsMarkup() {
     `<div role="tabpanel" id="settings-panel-${id}" aria-labelledby="settings-tab-${id}" data-tabpanel="${id}" class="settings-section"${hidden ? ' hidden' : ''}>${inner}</div>`;
   const levelRow = `<div class="settings-level"><div class="field-text">` +
     `<label for="settingsLevelSelect" data-i18n="level.label"></label>` +
-    `<span class="field-hint">Changes which controls and content appear in the lab.</span></div>` +
+    `<span class="field-hint" data-i18n="settings.level.hint">Changes which controls and content appear in the lab.</span></div>` +
     `<select id="settingsLevelSelect" class="select" data-i18n-aria="level.label"></select></div>`;
   const display = [
     '<div class="settings-group"><h3 class="settings-group-title" data-i18n="settings.tab.display">Display</h3>',
     selectRow('theme', 'settings.theme', 'settings.theme.hint', [['dark', 'settings.theme.dark'], ['light', 'settings.theme.light']]),
     selectRow('viewMode', 'settings.view', 'settings.view.hint', [['full', 'settings.view.full'], ['focus', 'settings.view.focus']]),
     '</div>',
-    '<div class="settings-group"><h3 class="settings-group-title">Accessibility</h3>',
+    '<div class="settings-group"><h3 class="settings-group-title" data-i18n="settings.accessibility">Accessibility</h3>',
     switchRow('hc', 'settings.hc', 'settings.hc.hint'),
     selectRow('colorblind', 'settings.colorblind', 'settings.colorblind.hint', [['default', 'settings.colorblind.default'], ['deuteranopia', 'settings.colorblind.deuteranopia'], ['tritanopia', 'settings.colorblind.tritanopia'], ['monochrome', 'settings.colorblind.monochrome']]),
     switchRow('dyslexia', 'settings.dyslexia', 'settings.dyslexia.hint'),
@@ -62,7 +62,7 @@ export function settingsMarkup() {
     `<span class="field-hint" data-i18n="settings.kbd.hint"></span></div>` +
     `<button type="button" class="btn btn-secondary btn-sm" id="settingsShortcutsBtn" data-open-shortcuts>` +
     `<span data-i18n="shortcuts.title"></span> <kbd class="keycap">?</kbd></button></div>` +
-    `<div class="field"><span class="field-label" data-i18n="settings.device"></span><div class="rs-seg" role="group" aria-label="Render mode">${seg}</div>` +
+    `<div class="field"><span class="field-label" data-i18n="settings.device"></span><div class="rs-seg" role="group" data-i18n-aria="settings.device">${seg}</div>` +
     `<p class="field-hint" id="deviceModeStatus" aria-live="polite"></p><span class="field-hint" data-i18n="settings.device.hint"></span></div>` +
     `<div class="hint-row"><span data-i18n="pg.hint"></span></div>` +
     `<div class="field-row"><div class="field-text"><span class="field-label" data-i18n="settings.reset"></span>` +
@@ -72,7 +72,7 @@ export function settingsMarkup() {
     `<div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-head">` +
     `<div><h2 id="settingsTitle" data-i18n="settings.title"></h2><p class="modal-sub" data-i18n="settings.sub"></p></div>` +
     `<button type="button" class="icon-btn modal-close" data-modal-close data-i18n-aria="settings.close">${ICON('close')}</button></div>` +
-    `<div class="modal-body tabs">${levelRow}<div role="tablist" aria-label="Settings">${tab('display', 'settings.tab.display', true)}${tab('audio', 'settings.tab.audio', false)}${tab('controls', 'settings.tab.controls', false)}</div>` +
+    `<div class="modal-body tabs">${levelRow}<div role="tablist" data-i18n-aria="settings.title">${tab('display', 'settings.tab.display', true)}${tab('audio', 'settings.tab.audio', false)}${tab('controls', 'settings.tab.controls', false)}</div>` +
     panel('display', display, false) + panel('audio', audio, true) + panel('controls', controls, true) +
     `</div><div class="modal-foot"><button type="button" class="btn btn-secondary" data-modal-close data-i18n="settings.close"></button></div></div></div>`;
 }

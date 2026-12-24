@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://workers.dev</loc></url>
-  <url><loc>https://workers.dev/playground.html</loc></url>
-  <url><loc>https://workers.dev/missions.html</loc></url>
-  <url><loc>https://workers.dev/rocketry-guide.html</loc></url>
-  <url><loc>https://workers.dev/orbital-guide.html</loc></url>
-  <url><loc>https://workers.dev/questions.html</loc></url>
-  <url><loc>https://workers.dev/download.html</loc></url>
-  <url><loc>https://workers.dev/privacy.html</loc></url>
-  <url><loc>https://workers.dev/terms.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/playground.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/missions.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/rocketry-guide.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/orbital-guide.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/questions.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/download.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/privacy.html</loc></url>
+  <url><loc>https://rocket-simulator.zayanraid13.workers.dev/terms.html</loc></url>
 </urlset>

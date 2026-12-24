@@ -112,7 +112,7 @@ export function mountTunePanel(container, schema, options = {}) {
 }
 
 export function mountLiveControls(container, handlers = {}) {
-  if (!container) return { adjustThrottle() {}, adjustPitch() {}, throttle: () => 100, pitch: () => 0 };
+  if (!container) return { adjustThrottle() {}, adjustPitch() {}, throttle: () => 100, pitch: () => 0, reset() {} };
   let throttle = 100;
   let pitch = 0;
   container.innerHTML =
@@ -161,10 +161,19 @@ export function mountLiveControls(container, handlers = {}) {
   window.addEventListener('rs:langchange', () => applyI18n(container));
   paintThrottle();
   paintPitch();
+  function reset() {
+    throttle = 100;
+    pitch = 0;
+    paintThrottle();
+    paintPitch();
+    if (typeof handlers.onThrottle === 'function') handlers.onThrottle(throttle);
+    if (typeof handlers.onPitch === 'function') handlers.onPitch(pitch);
+  }
   return {
     adjustThrottle(delta) { setThrottle(throttle + Number(delta || 0)); },
     adjustPitch(delta) { setPitch(pitch + Number(delta || 0)); },
     throttle: () => throttle,
     pitch: () => pitch,
+    reset,
   };
 }

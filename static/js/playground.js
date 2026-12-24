@@ -55,6 +55,7 @@ async function applyMode(mode, opts = {}) {
     gimbalLimitRad: app.gimbalLimitRad,
     getThemeTokens: readTheme,
     onFallback: handleFallback,
+    isCurrent: () => token === mountToken,
   });
   if (token !== mountToken) {
     if (mounted && typeof mounted.destroy === 'function') mounted.destroy();

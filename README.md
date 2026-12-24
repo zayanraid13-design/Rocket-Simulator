@@ -1,6 +1,6 @@
 # Rocket Simulator
 
-Rocket Simulator is a 6-DoF rocket and orbital mechanics simulator for the browser. The physics core is written in Rust and compiled to WebAssembly. Release: v1.1.0.
+Rocket Simulator is a 6-DoF rocket and orbital mechanics simulator for the browser. The physics core is written in Rust and compiled to WebAssembly. Release: v1.1.1.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ pip install fastapi uvicorn
 py web_app.py
 ```
 
-Open the printed local home address in a browser. The server picks the first free port from 8000 and adds explicit WebAssembly MIME. Use `py web_app.py --no-browser` to skip opening the browser.
+Open the printed local home address in a browser. The server picks the first free port from 8000, adds explicit WebAssembly MIME, sends the locked security headers, and exposes `/api/health` and `/api/schema`. Use `py web_app.py --no-browser` to skip opening the browser.
 
 The site also needs no server code. The bundled standard-library server serves the same files with the locked security headers:
 
@@ -38,7 +38,7 @@ The site also needs no server code. The bundled standard-library server serves t
 py offline_server.py --no-browser
 ```
 
-Then open the printed local home address. It exposes `/api/health` and `/api/schema` through `web_app.py`.
+Then open the printed local home address.
 
 ## Offline bundle
 

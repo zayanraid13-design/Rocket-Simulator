@@ -33,8 +33,9 @@ const kbd = read(KEYS.kbd, DEFAULTS.kbd) === 'off' ? 'off' : 'on';
 const view = read(KEYS.viewMode, DEFAULTS.viewMode) === 'focus' ? 'focus' : 'full';
 let level = read(KEYS.level, DEFAULTS.level);
 if (['ks3', 'gcse-foundation', 'gcse-higher', 'a-level', 'university'].indexOf(level) === -1) level = DEFAULTS.level;
+const SUPPORTED_LANGS = ['en', 'es', 'fr', 'tr', 'el', 'it', 'de', 'pt', 'nl', 'zh', 'pl', 'ru', 'hi', 'ur', 'syl', 'ar', 'id', 'si', 'ga', 'cy'];
 let lang = read(KEYS.lang, DEFAULTS.lang);
-if (!/^[a-z]{2,3}$/.test(lang)) lang = 'en';
+if (SUPPORTED_LANGS.indexOf(lang) === -1) lang = 'en';
 const rtl = lang === 'ar' || lang === 'ur';
 
 root.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');

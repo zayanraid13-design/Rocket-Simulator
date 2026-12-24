@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rocket Simulator: build, fly and orbit in your browser</title>
+<title data-i18n="home.pageTitle">Rocket Simulator: build, fly and orbit in your browser</title>
 <meta name="description" content="Orbital and landing physics in your browser. Fly a rocket from the pad to orbit with a Rust WebAssembly core.">
-<link rel="canonical" href="https://workers.dev">
+<link rel="canonical" href="https://rocket-simulator.zayanraid13.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rocket Simulator">
 <meta property="og:title" content="Rocket Simulator: build, fly and orbit in your browser">
 <meta property="og:description" content="Orbital and landing physics in your browser.">
-<meta property="og:url" content="https://workers.dev">
-<meta property="og:image" content="https://workers.dev/static/og-card.png">
+<meta property="og:url" content="https://rocket-simulator.zayanraid13.workers.dev/">
+<meta property="og:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rocket Simulator card: flat charcoal frame with a trajectory glyph and the labels WASM, 120 Hz RK4, US76, J2.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rocket Simulator: build, fly and orbit in your browser">
 <meta name="twitter:description" content="Orbital and landing physics in your browser.">
-<meta name="twitter:image" content="https://workers.dev/static/og-card.png">
+<meta name="twitter:image" content="https://rocket-simulator.zayanraid13.workers.dev/static/og-card.png">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <script type="module" src="/static/js/theme-init.js"></script>
 <link rel="stylesheet" href="/static/css/tokens.css">
@@ -43,7 +43,7 @@
     <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" data-i18n-aria="nav.menu">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/icons.svg#ico-menu"></use></svg>
     </button>
-    <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+    <nav class="primary-nav" id="primaryNav" data-i18n-aria="nav.primary">
       <ul class="nav-list">
         <li><a class="nav-link" href="/" aria-current="page" data-i18n="nav.home">Home</a></li>
         <li><a class="nav-link" href="/playground.html" data-i18n="nav.playground">Playground</a></li>
@@ -67,41 +67,41 @@
   <section class="home-hero">
     <div class="container home-hero-grid">
       <div class="hero-copy">
-        <p class="hero-kicker">Rust physics core. Browser flight. KS3 to university.</p>
+        <p class="hero-kicker" data-i18n="home.kicker">Rust physics core. Browser flight. KS3 to university.</p>
         <h1 data-i18n="home.h1">Orbital mechanics and booster landings you can fly.</h1>
         <p class="hero-lead" data-i18n="home.lead">Tune a rocket, fly a gravity turn, circularize an orbit and land a first stage. One deterministic engine drives a 1D instrument tape, a 2D flight view and a 3D scene.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/playground.html" data-i18n="home.ctaPrimary">Open Playground</a>
-          <a class="btn btn-secondary" href="#levels">Start at Your Level</a>
+          <a class="btn btn-secondary" href="#levels" data-i18n="home.start">Start at Your Level</a>
           <a class="btn btn-ghost" href="#teachers" data-i18n="nav.teachers">Teachers</a>
         </div>
         <p class="hero-note" data-i18n="home.note">Default preset: Falcon 9-class. Runs on CPU. No WebGL required for 1D and 2D.</p>
       </div>
       <div class="level-panel" id="levels">
         <div class="level-panel-head">
-          <h2>Start at Your Level</h2>
-          <p class="level-default-note">KS3 default. Change the level at any time; the lab keeps your settings.</p>
+          <h2 data-i18n="home.start">Start at Your Level</h2>
+          <p class="level-default-note" data-i18n="home.levelNote">KS3 default. Change the level at any time; the lab keeps your settings.</p>
         </div>
-        <div class="level-grid" role="group" aria-label="Curriculum level">
+        <div class="level-grid" role="group" data-i18n-aria="level.label">
           <button type="button" class="level-card" data-level-card="ks3" aria-pressed="true">
             <span class="level-name" data-i18n="level.ks3">KS3</span>
-            <span class="level-desc">4 core controls: Stage 1 thrust, Stage 1 propellant, launch pitch angle and payload mass.</span>
+            <span class="level-desc" data-i18n="home.level.ks3.desc">4 core controls: Stage 1 thrust, Stage 1 propellant, launch pitch angle and payload mass.</span>
           </button>
           <button type="button" class="level-card" data-level-card="gcse-foundation" aria-pressed="false">
             <span class="level-name" data-i18n="level.gcseFoundation">GCSE Foundation</span>
-            <span class="level-desc">Basic vehicle and environment values with simpler numbers.</span>
+            <span class="level-desc" data-i18n="home.level.gcse-foundation.desc">Basic vehicle and environment values with simpler numbers.</span>
           </button>
           <button type="button" class="level-card" data-level-card="gcse-higher" aria-pressed="false">
             <span class="level-name" data-i18n="level.gcseHigher">GCSE Higher</span>
-            <span class="level-desc">Adds staging, guidance, orbit targets and launch conditions.</span>
+            <span class="level-desc" data-i18n="home.level.gcse-higher.desc">Adds staging, guidance, orbit targets and launch conditions.</span>
           </button>
           <button type="button" class="level-card" data-level-card="a-level" aria-pressed="false">
             <span class="level-name" data-i18n="level.aLevel">A-Level</span>
-            <span class="level-desc">Adds aerodynamics, multi-stage vehicles and landing burns.</span>
+            <span class="level-desc" data-i18n="home.level.a-level.desc">Adds aerodynamics, multi-stage vehicles and landing burns.</span>
           </button>
           <button type="button" class="level-card level-card-wide" data-level-card="university" aria-pressed="false">
             <span class="level-name" data-i18n="level.university">University</span>
-            <span class="level-desc">All 58 parameters, centres of mass, actuator lags and full physics.</span>
+            <span class="level-desc" data-i18n="home.level.university.desc">All 58 parameters, centres of mass, actuator lags and full physics.</span>
           </button>
         </div>
         <p class="field-hint" data-i18n="shortcuts.hint">Press ? to open this list. Alt plus 1 to 5 changes level, and Alt+T changes theme.</p>
@@ -115,15 +115,15 @@
         <article class="launch-card">
           <h3><a href="/playground.html" data-i18n="home.explore.playground.t">Playground</a></h3>
           <p data-i18n="home.explore.playground.b">Fly any preset, switch views mid-flight, pause and warp time.</p>
-          <a class="launch-link" href="/playground.html">Open Playground</a>
+          <a class="launch-link" href="/playground.html" data-i18n="home.ctaPrimary">Open Playground</a>
         </article>
         <article class="launch-card">
           <h3><a href="/missions.html" data-i18n="home.explore.missions.t">Missions</a></h3>
           <p data-i18n="home.explore.missions.b">Graded flights with checks for orbit, Max-Q and landing accuracy.</p>
-          <a class="launch-link" href="/missions.html">Open Missions</a>
+          <a class="launch-link" href="/missions.html" data-i18n="home.ctaMissions">Open Missions</a>
         </article>
         <article class="launch-card">
-          <h3>Guides and Quiz</h3>
+          <h3 data-i18n="home.guides.title">Guides and Quiz</h3>
           <p data-i18n="teachers.link.questions.b">Practice by curriculum level from KS3 to university, with worked derivations.</p>
           <div class="launch-links">
             <a class="launch-link" href="/rocketry-guide.html" data-i18n="nav.rocketry">Rocketry guide</a>
@@ -147,7 +147,7 @@
         </div>
         <a class="btn btn-secondary" href="/download.html" data-i18n="teachers.download">Get the offline ZIP</a>
       </div>
-      <div class="teacher-tabs" role="group" aria-label="Curriculum level">
+      <div class="teacher-tabs" role="group" data-i18n-aria="level.label">
         <button type="button" class="teacher-tab" data-teacher-tab="ks3" aria-pressed="true" data-i18n="teachers.level.ks3">KS3</button>
         <button type="button" class="teacher-tab" data-teacher-tab="gcse-foundation" aria-pressed="false" data-i18n="teachers.level.gcse-foundation">GCSE Foundation</button>
         <button type="button" class="teacher-tab" data-teacher-tab="gcse-higher" aria-pressed="false" data-i18n="teachers.level.gcse-higher">GCSE Higher</button>

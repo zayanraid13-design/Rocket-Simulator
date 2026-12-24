@@ -5,6 +5,8 @@ import os
 import socket
 import sys
 from pathlib import Path
+from urllib.parse import unquote
+from offline_server import read_headers
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -14,6 +16,18 @@ MIME = {
     ".png": "image/png", ".ico": "image/x-icon", ".wasm": "application/wasm",
     ".txt": "text/plain; charset=utf-8",
 }
+
+
+def is_blocked_rel(rel):
+    raw = rel
+    for _ in range(3):
+        decoded = unquote(raw).replace("\\", "/")
+        if decoded == raw:
+            break
+        raw = decoded
+    if "\x00" in raw:
+        return True
+    return any(part.startswith(".") for part in raw.split("/"))
 
 
 def _probe_socket():
@@ -52,6 +66,20 @@ def create_app():
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     schema_file = ROOT / "schema" / "parameters.json"
     not_found = ROOT / "404.html"
+    locked = read_headers(ROOT)
+    root = ROOT.resolve()
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        for name, value in locked.items():
+            response.headers[name] = value
+        return response
+
+    def missing():
+        if not_found.is_file():
+            return FileResponse(not_found, status_code=404, media_type="text/html; charset=utf-8")
+        raise HTTPException(status_code=404)
 
     @app.get("/api/health")
     def health():
@@ -66,9 +94,11 @@ def create_app():
     @app.get("/{path:path}")
     def static_file(path: str):
         rel = path or "index.html"
+        if is_blocked_rel(rel):
+            return missing()
         target = (ROOT / rel).resolve()
-        if target != ROOT and ROOT not in target.parents:
-            raise HTTPException(status_code=404)
+        if target != root and root not in target.parents:
+            return missing()
         if target.is_dir():
             target = target / "index.html"
         if not target.is_file() and target.suffix == "":
@@ -76,9 +106,7 @@ def create_app():
             if candidate.is_file():
                 target = candidate
         if not target.is_file():
-            if not_found.is_file():
-                return FileResponse(not_found, status_code=404, media_type="text/html; charset=utf-8")
-            raise HTTPException(status_code=404)
+            return missing()
         media = MIME.get(target.suffix.lower())
         if media:
             return FileResponse(target, media_type=media)

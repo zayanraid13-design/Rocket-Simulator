@@ -213,7 +213,7 @@ export function mountMonteCarloPanel(container, { bridge, schema, getThemeTokens
     token += 1;
     pool.cancel();
     setRunning(false);
-    setStatus('Canceled.');
+    setStatus(t('mc.canceled'));
   }
   function open() {
     if (destroyed) return false;

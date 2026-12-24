@@ -1,4 +1,4 @@
-// Equations sheet data: 14 sections with static trusted formula HTML and 29 symbols with SI units.
+// Equations sheet data: 14 sections with static trusted formula HTML and 30 symbols with SI units.
 export const EQUATION_VARIABLES = Object.freeze({
   dv: { symbol: 'Δv', meaningKey: 'equations.var.dv.meaning', unit: 'm/s' },
   ve: { symbol: 've', meaningKey: 'equations.var.ve.meaning', unit: 'm/s' },

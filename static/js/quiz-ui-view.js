@@ -241,7 +241,19 @@ export function showValidResult(q, res) {
 }
 
 export function repaint(q, res) {
+  const input = $('quizAnswerInput');
+  const draft = input ? input.value : '';
+  const choices = $('quizChoices');
+  const checked = choices ? choices.querySelector('input[name="quizChoice"]:checked') : null;
+  const chosen = checked ? checked.value : (res && res.ok && res.parsed && res.parsed.unit === 'choice'
+    ? String(res.parsed.value || '') : '');
   renderNewQuestion(q, false);
+  if (input) input.value = draft;
+  if (choices && chosen) {
+    choices.querySelectorAll('input[name="quizChoice"]').forEach((radio) => {
+      if (radio.value === chosen) radio.checked = true;
+    });
+  }
   if (!res) return;
   if (res.ok) showValidResult(q, res);
   else showInvalid(res);

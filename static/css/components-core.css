@@ -19,7 +19,7 @@
 .btn-ghost:hover { background: var(--surface-2); border-color: var(--border); }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: var(--bg); }
 .btn-danger:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.btn-sm { min-block-size: 32px; padding-inline: var(--s-3); padding-block: var(--s-1); font-size: 0.875rem; }
+.btn-sm { min-block-size: var(--tap-min); padding-inline: var(--s-3); padding-block: var(--s-1); font-size: 0.875rem; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--tap-min); block-size: var(--tap-min); padding: 0; border: var(--hairline) solid transparent;
   border-radius: var(--r-1); background: transparent; color: var(--ink); cursor: pointer; transition: background-color 120ms linear, border-color 120ms linear; }
 .icon-btn:hover { background: var(--surface-2); border-color: var(--border); }

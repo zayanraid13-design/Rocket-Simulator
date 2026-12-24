@@ -157,3 +157,10 @@ body.rs-layer-open {
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* Small screens: modal frame uses the compact padding and height cap. */
+@media (max-width: 360px) {
+  .modal { padding: var(--s-2); }
+  .modal-card { max-block-size: calc(100vh - 16px); }
+  .modal-head, .modal-body, .modal-foot { padding: var(--s-3); }
+}

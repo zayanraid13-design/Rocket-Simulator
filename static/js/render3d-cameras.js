@@ -10,6 +10,7 @@ const vPos = new THREE.Vector3();
 const vUp = new THREE.Vector3();
 const vEast = new THREE.Vector3();
 const vTarget = new THREE.Vector3();
+const vNorth = new THREE.Vector3();
 const vSouth = new THREE.Vector3();
 
 export function createCameraRig(camera) {
@@ -123,11 +124,14 @@ export function createCameraRig(camera) {
     } else if (mode === 'orbit') {
       const base = clampNum(0.14 + altKm * 0.0012, 0.14, 40) * orbit.zoom;
       const ce = Math.cos(orbit.el);
+      const ca = Math.cos(orbit.az);
+      const sa = Math.sin(orbit.az);
+      vNorth.crossVectors(vUp, vEast);
       vTarget.copy(vPos);
       camera.position.set(
-        vPos.x + (vUp.x * Math.sin(orbit.el) + vEast.x * ce * Math.cos(orbit.az)) * base,
-        vPos.y + (vUp.y * Math.sin(orbit.el) + vEast.y * ce * Math.cos(orbit.az)) * base,
-        vPos.z + (vUp.z * Math.sin(orbit.el) + vEast.z * ce * Math.cos(orbit.az)) * base
+        vPos.x + (vUp.x * Math.sin(orbit.el) + (vEast.x * ca + vNorth.x * sa) * ce) * base,
+        vPos.y + (vUp.y * Math.sin(orbit.el) + (vEast.y * ca + vNorth.y * sa) * ce) * base,
+        vPos.z + (vUp.z * Math.sin(orbit.el) + (vEast.z * ca + vNorth.z * sa) * ce) * base
       );
       camera.lookAt(vTarget);
     } else if (mode === 'vehicle') {

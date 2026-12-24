@@ -47,7 +47,7 @@ pub fn sim_step(handle: u32, substeps: u32) -> i32 {
         }
         slot.head = head;
         slot.events_head = ev_head;
-        if bad {
+        if bad || sim.non_finite_latched {
             set_error_code(-8);
             return -8;
         }
@@ -130,6 +130,7 @@ pub fn mc_run(
     rows.len() as i32
 }
 
+#[allow(clippy::too_many_arguments)]
 #[wasm_bindgen]
 pub fn mc_batch_run(
     params_ptr: u32,
@@ -221,4 +222,45 @@ pub fn last_error_offset() -> u32 {
 #[wasm_bindgen]
 pub fn last_error_len() -> u32 {
     ERR_LEN.load(Ordering::Relaxed) as u32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::SimParams;
+
+    #[test]
+    fn sim_step_returns_minus_eight_for_internal_non_finite() {
+        let p = SimParams::default();
+        let mut y = [0.0_f64; 18];
+        y[1] = 1e308;
+        y[2] = 1e308;
+        y[3] = 1e308;
+        y[4] = 1e308;
+        y[5] = 1e308;
+        y[6] = 1e308;
+        y[7] = 1.0;
+        y[14] = 1000.0;
+        let sim = Sim::from_state(p, &y).expect("finite state accepted");
+        SLOTS.with(|c| {
+            let mut slots = c.borrow_mut();
+            slots[0].sim = Some(sim);
+            slots[0].head = 0;
+            slots[0].events_head = 0;
+        });
+        let rc = sim_step(1, 1);
+        assert_eq!(rc, -8);
+        assert!(ERR_LEN.load(Ordering::Relaxed) > 0);
+        let terminal = SLOTS.with(|c| {
+            c.borrow()[0]
+                .sim
+                .as_ref()
+                .is_some_and(|s| s.is_terminal() && s.internal_non_finite())
+        });
+        assert!(terminal);
+        assert_eq!(sim_step(1, 1), 0);
+        SLOTS.with(|c| {
+            c.borrow_mut()[0] = Slot::new();
+        });
+    }
 }

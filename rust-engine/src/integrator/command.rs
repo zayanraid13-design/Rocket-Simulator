@@ -44,6 +44,9 @@ impl Sim {
                 if self.state.m_prop[st] <= 0.0 || tv <= 0.0 || f <= 0.0 || f.is_nan() {
                     return -3;
                 }
+                if !self.try_ignite(st) {
+                    return -3;
+                }
                 self.engine_on = true;
                 self.cutoff_latched = false;
                 if self.act.throttle_cmd <= 0.0 {
@@ -87,12 +90,13 @@ impl Sim {
                     self.landing_phase = 0;
                     self.landing_phase_t = 0.0;
                 }
-                if (r == MODE_GRAVITY_TURN as f64 || r == MODE_ORBIT as f64)
+                let st = self.stage_index;
+                let auto = (r == MODE_GRAVITY_TURN as f64 || r == MODE_ORBIT as f64)
                     && !self.engine_on
                     && !self.cutoff_latched
-                    && self.stage_index <= 2
-                    && self.state.m_prop[self.stage_index] > 0.0
-                {
+                    && st <= 2
+                    && self.state.m_prop[st] > 0.0;
+                if auto && self.try_ignite(st) {
                     self.engine_on = true;
                     self.act.throttle_cmd = 1.0;
                 }
